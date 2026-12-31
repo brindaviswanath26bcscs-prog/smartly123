@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/rephrase_service.dart';
+
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     super.key,
@@ -19,6 +21,9 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   final TextEditingController _sentenceController = TextEditingController();
   final List<String> _savedSentences = [];
+  final RephraseService _rephraseService = const RephraseService();
+  bool _isRephrasing = false;
+  int _rephraseVariant = 0;
 
   @override
   void dispose() {
@@ -32,6 +37,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
     setState(() {
       _savedSentences.insert(0, text);
       _sentenceController.clear();
+      _rephraseVariant = 0;
+    });
+  }
+
+  Future<void> _rephraseSentence() async {
+    final text = _sentenceController.text.trim();
+    if (text.isEmpty || _isRephrasing) return;
+
+    setState(() => _isRephrasing = true);
+    final rephrased = await _rephraseService.rephrase(
+      text,
+      variant: _rephraseVariant,
+    );
+    if (!mounted) return;
+
+    setState(() {
+      _isRephrasing = false;
+      _rephraseVariant++;
+      _sentenceController.value = TextEditingValue(
+        text: rephrased,
+        selection: TextSelection.collapsed(offset: rephrased.length),
+      );
     });
   }
 
@@ -58,8 +85,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
           _SentenceInputCard(
             controller: _sentenceController,
             savedSentences: _savedSentences,
+            isRephrasing: _isRephrasing,
+            onRephrase: _rephraseSentence,
             onSave: _saveSentence,
-            onClear: () => setState(() => _sentenceController.clear()),
+            onClear: () => setState(() {
+              _sentenceController.clear();
+              _rephraseVariant = 0;
+            }),
             onChanged: (_) => setState(() {}),
             colors: colors,
             textTheme: textTheme,
@@ -449,6 +481,8 @@ class _SentenceInputCard extends StatelessWidget {
   const _SentenceInputCard({
     required this.controller,
     required this.savedSentences,
+    required this.isRephrasing,
+    required this.onRephrase,
     required this.onSave,
     required this.onClear,
     required this.onChanged,
@@ -458,6 +492,8 @@ class _SentenceInputCard extends StatelessWidget {
 
   final TextEditingController controller;
   final List<String> savedSentences;
+  final bool isRephrasing;
+  final VoidCallback onRephrase;
   final VoidCallback onSave;
   final VoidCallback onClear;
   final ValueChanged<String> onChanged;
@@ -514,18 +550,42 @@ class _SentenceInputCard extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                if (hasText)
+                if (hasText && !isRephrasing)
                   TextButton(
                     onPressed: onClear,
                     child: const Text('Clear'),
                   ),
-                const SizedBox(width: 8),
+              ],
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.end,
+                children: [
+                OutlinedButton.icon(
+                  onPressed: hasText && !isRephrasing ? onRephrase : null,
+                  icon: isRephrasing
+                      ? SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: colors.primary,
+                          ),
+                        )
+                      : const Icon(Icons.auto_awesome_rounded, size: 18),
+                  label: Text(isRephrasing ? 'Rephrasing...' : 'AI Rephrase'),
+                ),
                 FilledButton.tonalIcon(
-                  onPressed: hasText ? onSave : null,
+                  onPressed: hasText && !isRephrasing ? onSave : null,
                   icon: const Icon(Icons.check_rounded, size: 18),
                   label: const Text('Save'),
                 ),
               ],
+              ),
             ),
             if (savedSentences.isNotEmpty) ...[
               const SizedBox(height: 12),

@@ -4,20 +4,28 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rainwater_calculator/app.dart';
 
 void main() {
-  testWidgets('Smartly home screen renders overview, sentence box, and navigation', (tester) async {
+  testWidgets('Smartly home screen renders overview, sentence box, AI rephrase, and navigation', (tester) async {
     await tester.pumpWidget(const RainWaterApp());
 
     expect(find.text('Smartly'), findsOneWidget);
     expect(find.text('Estimate your rainwater potential'), findsOneWidget);
     expect(find.text('Quick Note'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('AI Rephrase'), findsOneWidget);
     expect(find.text('Overview'), findsOneWidget);
     expect(find.text('Quick Actions'), findsOneWidget);
     expect(find.text('Smart Insights'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), 'Collect rainwater from the east roof.');
+    await tester.enterText(find.byType(TextField), 'need to check roof gutters');
     await tester.pump();
-    expect(find.text('Collect rainwater from the east roof.'), findsOneWidget);
+    expect(find.text('need to check roof gutters'), findsOneWidget);
+
+    await tester.tap(find.text('AI Rephrase'));
+    await tester.pump();
+    expect(find.text('Rephrasing...'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Should review roof gutters.'), findsOneWidget);
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Calculate'), findsWidgets);

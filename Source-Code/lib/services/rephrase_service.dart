@@ -7,6 +7,7 @@ enum RewriteMode {
   casual,
   creative,
   friendly,
+  concise,
 }
 
 /// Provides AI-style sentence rephrasing and Simple English rewriting.
@@ -200,6 +201,28 @@ class RephraseService {
     'thanks': 'thanks so much',
   };
 
+  static const Map<String, String> _conciseReplacements = {
+    'let us': '',
+    'take a look at': 'check',
+    'in order to': 'to',
+    'due to the fact that': 'because',
+    'at this point in time': 'now',
+    'a substantial amount of': 'much',
+    'a lot of': 'many',
+    'at your earliest convenience': 'soon',
+    'thanks so much': 'thanks',
+    'make sure': 'ensure',
+    'check out': 'check',
+    'tidy up': 'fix',
+    'help out': 'help',
+    'would like to': 'want to',
+    'intend to': 'will',
+    'planning to': 'will',
+    'going to': 'will',
+    'currently': 'now',
+    'approximately': 'about',
+  };
+
   static const Map<RewriteMode, Map<String, String>> _modeReplacements = {
     RewriteMode.simpleEnglish: _simpleEnglishReplacements,
     RewriteMode.formal: _formalReplacements,
@@ -207,6 +230,7 @@ class RephraseService {
     RewriteMode.casual: _casualReplacements,
     RewriteMode.creative: _creativeReplacements,
     RewriteMode.friendly: _friendlyReplacements,
+    RewriteMode.concise: _conciseReplacements,
   };
 
   /// Rewrites [input] using the requested [mode].
@@ -223,7 +247,7 @@ class RephraseService {
     final replacements = _modeReplacements[mode];
     if (replacements != null) {
       cleaned = cleaned.replaceFirst(RegExp(r'^Summary:\s*', caseSensitive: false), '');
-      cleaned = _applyReplacements(cleaned, replacements);
+      cleaned = _applyReplacements(cleaned, replacements).replaceAll(RegExp(r'\s+'), ' ');
       return _finalizeSentence(cleaned);
     }
 

@@ -8,6 +8,7 @@ enum RewriteMode {
   creative,
   friendly,
   concise,
+  detailed,
 }
 
 /// Provides AI-style sentence rephrasing and Simple English rewriting.
@@ -223,6 +224,23 @@ class RephraseService {
     'approximately': 'about',
   };
 
+  static const Map<String, String> _detailedReplacements = {
+    'check': 'thoroughly inspect and verify',
+    'fix': 'identify and resolve',
+    'help': 'provide guidance and support',
+    'start': 'carefully initiate',
+    'end': 'bring to a complete close',
+    'ensure': 'take steps to ensure',
+    'soon': 'as soon as practical',
+    'now': 'at the current stage',
+    'about': 'approximately',
+    'many': 'a significant number of',
+    'much': 'a substantial amount of',
+    'thanks': 'thank you very much for your help',
+    'plan': 'comprehensive step-by-step plan',
+    'idea': 'well-structured idea',
+  };
+
   static const Map<RewriteMode, Map<String, String>> _modeReplacements = {
     RewriteMode.simpleEnglish: _simpleEnglishReplacements,
     RewriteMode.formal: _formalReplacements,
@@ -231,6 +249,7 @@ class RephraseService {
     RewriteMode.creative: _creativeReplacements,
     RewriteMode.friendly: _friendlyReplacements,
     RewriteMode.concise: _conciseReplacements,
+    RewriteMode.detailed: _detailedReplacements,
   };
 
   /// Rewrites [input] using the requested [mode].

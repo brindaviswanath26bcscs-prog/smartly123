@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/rephrase_service.dart';
+import '../widgets/responsive_center.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
@@ -32,9 +33,13 @@ class SettingsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-        children: [
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: ResponsiveCenter(
+          maxWidth: 720,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
           _SettingsGroupTitle(title: 'Appearance', textTheme: textTheme, colors: colors),
           const SizedBox(height: 8),
           Card(
@@ -177,7 +182,10 @@ class SettingsScreen extends StatelessWidget {
               ],
             ),
           ),
-        ],
+          const SizedBox(height: 20),
+            ],
+          ),
+        ),
       ),
     );
   }

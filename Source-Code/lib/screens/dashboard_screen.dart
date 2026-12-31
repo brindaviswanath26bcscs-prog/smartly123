@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/rewrite_history_entry.dart';
 import '../services/rephrase_service.dart';
+import '../widgets/responsive_center.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
@@ -153,154 +154,161 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final textTheme = theme.textTheme;
 
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-        children: [
-          _HomeHeader(
-            colors: colors,
-            textTheme: textTheme,
-            onToggleTheme: widget.onToggleTheme,
-          ),
-          const SizedBox(height: 20),
-          _HeroCard(
-            colors: colors,
-            textTheme: textTheme,
-            onCalculate: widget.onCalculate,
-          ),
-          const SizedBox(height: 24),
-          _SectionTitle(title: 'Quick Note', textTheme: textTheme),
-          const SizedBox(height: 12),
-          _SentenceInputCard(
-            controller: _sentenceController,
-            savedSentences: _savedSentences,
-            activeRewriteMode: _isRegenerating ? null : _activeRewriteMode,
-            isRegenerating: _isRegenerating,
-            selectedLanguage: _language,
-            onLanguageChanged: (language) {
-              if (widget.onLanguageChanged != null) {
-                widget.onLanguageChanged!(language);
-              } else {
-                setState(() => _localLanguage = language);
-              }
-            },
-            onRewrite: (mode) => _rewriteSentence(mode),
-            onRegenerate: () => _rewriteSentence(_lastRewriteMode, isRegenerate: true),
-            onCopy: () => _copyText(_sentenceController.text),
-            onSave: _saveSentence,
-            onClear: () => setState(() {
-              _sentenceController.clear();
-              _rephraseVariant = 0;
-              _lastSourceText = null;
-            }),
-            onChanged: (_) => setState(() {
-              _lastSourceText = null;
-            }),
-            colors: colors,
-            textTheme: textTheme,
-          ),
-          const SizedBox(height: 24),
-          Row(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: ResponsiveCenter(
+          maxWidth: 960,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _SectionTitle(title: 'Rewrite History', textTheme: textTheme),
-              const Spacer(),
-              if (_history.isNotEmpty)
-                TextButton(
-                  onPressed: _clearRewriteHistory,
-                  child: const Text('Clear all'),
-                ),
+              _HomeHeader(
+                colors: colors,
+                textTheme: textTheme,
+                onToggleTheme: widget.onToggleTheme,
+              ),
+              const SizedBox(height: 20),
+              _HeroCard(
+                colors: colors,
+                textTheme: textTheme,
+                onCalculate: widget.onCalculate,
+              ),
+              const SizedBox(height: 24),
+              _SectionTitle(title: 'Quick Note', textTheme: textTheme),
+              const SizedBox(height: 12),
+              _SentenceInputCard(
+                controller: _sentenceController,
+                savedSentences: _savedSentences,
+                activeRewriteMode: _isRegenerating ? null : _activeRewriteMode,
+                isRegenerating: _isRegenerating,
+                selectedLanguage: _language,
+                onLanguageChanged: (language) {
+                  if (widget.onLanguageChanged != null) {
+                    widget.onLanguageChanged!(language);
+                  } else {
+                    setState(() => _localLanguage = language);
+                  }
+                },
+                onRewrite: (mode) => _rewriteSentence(mode),
+                onRegenerate: () => _rewriteSentence(_lastRewriteMode, isRegenerate: true),
+                onCopy: () => _copyText(_sentenceController.text),
+                onSave: _saveSentence,
+                onClear: () => setState(() {
+                  _sentenceController.clear();
+                  _rephraseVariant = 0;
+                  _lastSourceText = null;
+                }),
+                onChanged: (_) => setState(() {
+                  _lastSourceText = null;
+                }),
+                colors: colors,
+                textTheme: textTheme,
+              ),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  _SectionTitle(title: 'Rewrite History', textTheme: textTheme),
+                  const Spacer(),
+                  if (_history.isNotEmpty)
+                    TextButton(
+                      onPressed: _clearRewriteHistory,
+                      child: const Text('Clear all'),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              _RewriteHistorySection(
+                entries: _history,
+                onRestore: _restoreRewrite,
+                onCopy: (entry) => _copyText(entry.rewritten),
+                colors: colors,
+                textTheme: textTheme,
+              ),
+              const SizedBox(height: 24),
+              _SectionTitle(title: 'Overview', textTheme: textTheme),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _MetricCard(
+                      icon: Icons.water_drop_rounded,
+                      label: 'Harvest Potential',
+                      value: '12,400 L',
+                      trend: '+14% this month',
+                      accentColor: colors.primary,
+                      containerColor: colors.primaryContainer.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _MetricCard(
+                      icon: Icons.savings_rounded,
+                      label: 'Est. Savings',
+                      value: '₹3,200',
+                      trend: 'Optimal efficiency',
+                      accentColor: colors.tertiary,
+                      containerColor: colors.tertiaryContainer.withValues(alpha: 0.45),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              _SectionTitle(title: 'Quick Actions', textTheme: textTheme),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _QuickActionCard(
+                      icon: Icons.calculate_rounded,
+                      label: 'Calculate',
+                      subtitle: 'New estimate',
+                      color: colors.primary,
+                      onTap: widget.onCalculate,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _QuickActionCard(
+                      icon: Icons.history_rounded,
+                      label: 'History',
+                      subtitle: 'Saved plans',
+                      color: colors.secondary,
+                      onTap: widget.onHistory,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _QuickActionCard(
+                      icon: Icons.menu_book_rounded,
+                      label: 'Guide',
+                      subtitle: 'Best practices',
+                      color: colors.tertiary,
+                      onTap: widget.onGuide,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              _SectionTitle(title: 'Smart Insights', textTheme: textTheme),
+              const SizedBox(height: 12),
+              _InsightCard(
+                icon: Icons.wb_cloudy_rounded,
+                title: 'Peak Rainy Window',
+                description: 'Clean roof gutters and first-flush diverters before the next shower to maximize collection quality.',
+                colors: colors,
+                textTheme: textTheme,
+              ),
+              const SizedBox(height: 10),
+              _InsightCard(
+                icon: Icons.eco_rounded,
+                title: 'Storage Tip',
+                description: 'Sizing your tank to 15–20% of annual roof runoff balances cost and year-round supply.',
+                colors: colors,
+                textTheme: textTheme,
+              ),
+              const SizedBox(height: 16),
             ],
           ),
-          const SizedBox(height: 8),
-          _RewriteHistorySection(
-            entries: _history,
-            onRestore: _restoreRewrite,
-            onCopy: (entry) => _copyText(entry.rewritten),
-            colors: colors,
-            textTheme: textTheme,
-          ),
-          const SizedBox(height: 24),
-          _SectionTitle(title: 'Overview', textTheme: textTheme),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _MetricCard(
-                  icon: Icons.water_drop_rounded,
-                  label: 'Harvest Potential',
-                  value: '12,400 L',
-                  trend: '+14% this month',
-                  accentColor: colors.primary,
-                  containerColor: colors.primaryContainer.withValues(alpha: 0.45),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _MetricCard(
-                  icon: Icons.savings_rounded,
-                  label: 'Est. Savings',
-                  value: '₹3,200',
-                  trend: 'Optimal efficiency',
-                  accentColor: colors.tertiary,
-                  containerColor: colors.tertiaryContainer.withValues(alpha: 0.45),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          _SectionTitle(title: 'Quick Actions', textTheme: textTheme),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _QuickActionCard(
-                  icon: Icons.calculate_rounded,
-                  label: 'Calculate',
-                  subtitle: 'New estimate',
-                  color: colors.primary,
-                  onTap: widget.onCalculate,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _QuickActionCard(
-                  icon: Icons.history_rounded,
-                  label: 'History',
-                  subtitle: 'Saved plans',
-                  color: colors.secondary,
-                  onTap: widget.onHistory,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _QuickActionCard(
-                  icon: Icons.menu_book_rounded,
-                  label: 'Guide',
-                  subtitle: 'Best practices',
-                  color: colors.tertiary,
-                  onTap: widget.onGuide,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          _SectionTitle(title: 'Smart Insights', textTheme: textTheme),
-          const SizedBox(height: 12),
-          _InsightCard(
-            icon: Icons.wb_cloudy_rounded,
-            title: 'Peak Rainy Window',
-            description: 'Clean roof gutters and first-flush diverters before the next shower to maximize collection quality.',
-            colors: colors,
-            textTheme: textTheme,
-          ),
-          const SizedBox(height: 10),
-          _InsightCard(
-            icon: Icons.eco_rounded,
-            title: 'Storage Tip',
-            description: 'Sizing your tank to 15–20% of annual roof runoff balances cost and year-round supply.',
-            colors: colors,
-            textTheme: textTheme,
-          ),
-        ],
+        ),
       ),
     );
   }

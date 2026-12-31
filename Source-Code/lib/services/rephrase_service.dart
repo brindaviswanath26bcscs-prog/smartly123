@@ -2,6 +2,7 @@
 enum RewriteMode {
   polish,
   simpleEnglish,
+  formal,
 }
 
 /// Provides AI-style sentence rephrasing and Simple English rewriting.
@@ -59,6 +60,40 @@ class RephraseService {
     'should': 'need to',
   };
 
+  static const Map<String, String> _formalReplacements = {
+    "can't": 'cannot',
+    "don't": 'do not',
+    "won't": 'will not',
+    "i'm": 'I am',
+    'cant': 'cannot',
+    'dont': 'do not',
+    'wont': 'will not',
+    'im': 'I am',
+    'gonna': 'intend to',
+    'wanna': 'would like to',
+    'going to': 'intend to',
+    'want to': 'would like to',
+    'need to': 'must',
+    'should': 'ought to',
+    'check': 'inspect',
+    'review': 'inspect',
+    'fix': 'rectify',
+    'get': 'obtain',
+    'buy': 'acquire',
+    'help': 'assist',
+    'start': 'commence',
+    'end': 'conclude',
+    'about': 'approximately',
+    'a lot of': 'a substantial amount of',
+    'make sure': 'ensure',
+    'right away': 'immediately',
+    'very good': 'exemplary',
+    'not great': 'suboptimal',
+    'but': 'however',
+    'so': 'therefore',
+    'also': 'furthermore',
+  };
+
   /// Rewrites [input] using the requested [mode].
   Future<String> rephrase(
     String input, {
@@ -73,6 +108,12 @@ class RephraseService {
     if (mode == RewriteMode.simpleEnglish) {
       cleaned = cleaned.replaceFirst(RegExp(r'^Summary:\s*', caseSensitive: false), '');
       cleaned = _applyReplacements(cleaned, _simpleEnglishReplacements);
+      return _finalizeSentence(cleaned);
+    }
+
+    if (mode == RewriteMode.formal) {
+      cleaned = cleaned.replaceFirst(RegExp(r'^Summary:\s*', caseSensitive: false), '');
+      cleaned = _applyReplacements(cleaned, _formalReplacements);
       return _finalizeSentence(cleaned);
     }
 

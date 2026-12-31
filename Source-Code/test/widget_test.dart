@@ -12,6 +12,7 @@ void main() {
     expect(find.text('Quick Note'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
     expect(find.text('Simple English'), findsOneWidget);
+    expect(find.text('Formal'), findsOneWidget);
     expect(find.text('AI Rephrase'), findsOneWidget);
     expect(find.text('Overview'), findsOneWidget);
     expect(find.text('Quick Actions'), findsOneWidget);
@@ -34,6 +35,13 @@ void main() {
 
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Need to check roof gutters.'), findsOneWidget);
+
+    await tester.tap(find.text('Formal'));
+    await tester.pump();
+    expect(find.text('Refining...'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Must inspect roof gutters.'), findsOneWidget);
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Calculate'), findsWidgets);

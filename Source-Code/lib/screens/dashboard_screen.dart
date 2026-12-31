@@ -91,8 +91,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             controller: _sentenceController,
             savedSentences: _savedSentences,
             activeRewriteMode: _activeRewriteMode,
-            onRephrase: () => _rewriteSentence(RewriteMode.polish),
-            onSimplify: () => _rewriteSentence(RewriteMode.simpleEnglish),
+            onRewrite: _rewriteSentence,
             onSave: _saveSentence,
             onClear: () => setState(() {
               _sentenceController.clear();
@@ -488,8 +487,7 @@ class _SentenceInputCard extends StatelessWidget {
     required this.controller,
     required this.savedSentences,
     required this.activeRewriteMode,
-    required this.onRephrase,
-    required this.onSimplify,
+    required this.onRewrite,
     required this.onSave,
     required this.onClear,
     required this.onChanged,
@@ -500,8 +498,7 @@ class _SentenceInputCard extends StatelessWidget {
   final TextEditingController controller;
   final List<String> savedSentences;
   final RewriteMode? activeRewriteMode;
-  final VoidCallback onRephrase;
-  final VoidCallback onSimplify;
+  final ValueChanged<RewriteMode> onRewrite;
   final VoidCallback onSave;
   final VoidCallback onClear;
   final ValueChanged<String> onChanged;
@@ -579,7 +576,15 @@ class _SentenceInputCard extends StatelessWidget {
                     loadingLabel: 'Simplifying...',
                     icon: Icons.short_text_rounded,
                     isLoading: activeRewriteMode == RewriteMode.simpleEnglish,
-                    onPressed: hasText && !isBusy ? onSimplify : null,
+                    onPressed: hasText && !isBusy ? () => onRewrite(RewriteMode.simpleEnglish) : null,
+                    colors: colors,
+                  ),
+                  _RewriteButton(
+                    label: 'Formal',
+                    loadingLabel: 'Refining...',
+                    icon: Icons.work_outline_rounded,
+                    isLoading: activeRewriteMode == RewriteMode.formal,
+                    onPressed: hasText && !isBusy ? () => onRewrite(RewriteMode.formal) : null,
                     colors: colors,
                   ),
                   _RewriteButton(
@@ -587,7 +592,7 @@ class _SentenceInputCard extends StatelessWidget {
                     loadingLabel: 'Rephrasing...',
                     icon: Icons.auto_awesome_rounded,
                     isLoading: activeRewriteMode == RewriteMode.polish,
-                    onPressed: hasText && !isBusy ? onRephrase : null,
+                    onPressed: hasText && !isBusy ? () => onRewrite(RewriteMode.polish) : null,
                     colors: colors,
                   ),
                   FilledButton.tonalIcon(

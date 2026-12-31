@@ -10,6 +10,7 @@ enum RewriteMode {
   concise,
   detailed,
   grammar,
+  spelling,
 }
 
 /// Provides AI-style sentence rephrasing and Simple English rewriting.
@@ -284,6 +285,37 @@ class RephraseService {
     'would of': 'would have',
   };
 
+  static const Map<String, String> _spellingReplacements = {
+    'teh': 'the',
+    'adn': 'and',
+    'taht': 'that',
+    'wich': 'which',
+    'becuase': 'because',
+    'beacuse': 'because',
+    'recieve': 'receive',
+    'beleive': 'believe',
+    'achive': 'achieve',
+    'seperate': 'separate',
+    'definately': 'definitely',
+    'definitly': 'definitely',
+    'occured': 'occurred',
+    'untill': 'until',
+    'wierd': 'weird',
+    'thier': 'their',
+    'freind': 'friend',
+    'tommorow': 'tomorrow',
+    'tommorrow': 'tomorrow',
+    'neccessary': 'necessary',
+    'necesary': 'necessary',
+    'accomodate': 'accommodate',
+    'enviroment': 'environment',
+    'goverment': 'government',
+    'calender': 'calendar',
+    'maintenence': 'maintenance',
+    'rainwter': 'rainwater',
+    'guters': 'gutters',
+  };
+
   static const Map<RewriteMode, Map<String, String>> _modeReplacements = {
     RewriteMode.simpleEnglish: _simpleEnglishReplacements,
     RewriteMode.formal: _formalReplacements,
@@ -294,6 +326,7 @@ class RephraseService {
     RewriteMode.concise: _conciseReplacements,
     RewriteMode.detailed: _detailedReplacements,
     RewriteMode.grammar: _grammarReplacements,
+    RewriteMode.spelling: _spellingReplacements,
   };
 
   /// Rewrites [input] using the requested [mode].

@@ -12,6 +12,7 @@ enum RewriteMode {
   grammar,
   spelling,
   vocabulary,
+  summarize,
 }
 
 /// Provides AI-style sentence rephrasing and Simple English rewriting.
@@ -369,6 +370,10 @@ class RephraseService {
     var cleaned = input.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (cleaned.isEmpty) return '';
 
+    if (mode == RewriteMode.summarize) {
+      return _summarizeText(cleaned);
+    }
+
     final replacements = _modeReplacements[mode];
     if (replacements != null) {
       cleaned = cleaned.replaceFirst(RegExp(r'^Summary:\s*', caseSensitive: false), '');
@@ -390,6 +395,32 @@ class RephraseService {
       default:
         return finalized;
     }
+  }
+
+  String _summarizeText(String text) {
+    var cleaned = text.replaceFirst(RegExp(r'^Summary:\s*', caseSensitive: false), '').trim();
+    final sentences = cleaned
+        .split(RegExp(r'[.!?]+'))
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+
+    var core = sentences.isEmpty ? cleaned : sentences.first;
+    const fillerPatterns = [
+      r'\bplease note that\b',
+      r'\bit is important to note that\b',
+      r'\bbasically\b',
+      r'\bactually\b',
+      r'\breally\b',
+      r'\bjust\b',
+    ];
+    for (final pattern in fillerPatterns) {
+      core = core.replaceAll(RegExp(pattern, caseSensitive: false), '');
+    }
+    core = core.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (core.isEmpty) return '';
+
+    return 'Summary: ${_finalizeSentence(core)}';
   }
 
   String _applyReplacements(String text, Map<String, String> replacements) {

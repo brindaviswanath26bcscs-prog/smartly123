@@ -1,3 +1,18 @@
+/// Languages supported by [RephraseService].
+enum AppLanguage {
+  englishUS('English (US)', 'EN-US'),
+  englishUK('English (UK)', 'EN-UK'),
+  englishIN('English (IN)', 'EN-IN'),
+  spanish('Español', 'ES'),
+  french('Français', 'FR'),
+  german('Deutsch', 'DE');
+
+  const AppLanguage(this.label, this.code);
+
+  final String label;
+  final String code;
+}
+
 /// Rewrite styles supported by [RephraseService].
 enum RewriteMode {
   polish,
@@ -390,10 +405,11 @@ class RephraseService {
     RewriteMode.natural: _naturalReplacements,
   };
 
-  /// Rewrites [input] using the requested [mode].
+  /// Rewrites [input] using the requested [mode] and [language].
   Future<String> rephrase(
     String input, {
     RewriteMode mode = RewriteMode.polish,
+    AppLanguage language = AppLanguage.englishUS,
     int variant = 0,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 350));
@@ -401,43 +417,82 @@ class RephraseService {
     var cleaned = input.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (cleaned.isEmpty) return '';
 
+    String result;
     if (mode == RewriteMode.summarize) {
-      return _summarizeText(cleaned);
+      result = _summarizeText(cleaned, language: language);
+    } else if (mode == RewriteMode.expand) {
+      result = _expandSentence(cleaned);
+    } else if (mode == RewriteMode.synonyms) {
+      result = _replaceWithSynonyms(cleaned, variant: variant);
+    } else {
+      final replacements = _modeReplacements[mode];
+      if (replacements != null) {
+        cleaned = cleaned.replaceFirst(
+          RegExp(r'^(Summary|Resumen|Résumé|Zusammenfassung):\s*', caseSensitive: false),
+          '',
+        );
+        cleaned = _applyReplacements(cleaned, replacements)
+            .replaceAll(RegExp(r'\s+([,.!?])'), r'$1')
+            .replaceAll(RegExp(r'\s+'), ' ');
+        result = _finalizeSentence(cleaned);
+      } else {
+        cleaned = _applyReplacements(cleaned, _polishReplacements);
+        final finalized = _finalizeSentence(cleaned);
+
+        switch (variant % 3) {
+          case 1:
+            result = '${_summaryPrefix(language)}: $finalized';
+          case 2:
+            final withoutPeriod = finalized.substring(0, finalized.length - 1);
+            result = '$withoutPeriod — prioritized for action.';
+          default:
+            result = finalized;
+        }
+      }
     }
 
-    if (mode == RewriteMode.expand) {
-      return _expandSentence(cleaned);
-    }
+    return _applyLanguageLocalization(result, language);
+  }
 
-    if (mode == RewriteMode.synonyms) {
-      return _replaceWithSynonyms(cleaned, variant: variant);
-    }
+  static const Map<String, String> _ukSpellingReplacements = {
+    'color': 'colour',
+    'neighbor': 'neighbour',
+    'organize': 'organise',
+    'organized': 'organised',
+    'center': 'centre',
+    'analyze': 'analyse',
+    'program': 'programme',
+  };
 
-    final replacements = _modeReplacements[mode];
-    if (replacements != null) {
-      cleaned = cleaned.replaceFirst(RegExp(r'^Summary:\s*', caseSensitive: false), '');
-      cleaned = _applyReplacements(cleaned, replacements)
-          .replaceAll(RegExp(r'\s+([,.!?])'), r'$1')
-          .replaceAll(RegExp(r'\s+'), ' ');
-      return _finalizeSentence(cleaned);
-    }
-
-    cleaned = _applyReplacements(cleaned, _polishReplacements);
-    final finalized = _finalizeSentence(cleaned);
-
-    switch (variant % 3) {
-      case 1:
-        return 'Summary: $finalized';
-      case 2:
-        final withoutPeriod = finalized.substring(0, finalized.length - 1);
-        return '$withoutPeriod — prioritized for action.';
-      default:
-        return finalized;
+  String _summaryPrefix(AppLanguage language) {
+    switch (language) {
+      case AppLanguage.spanish:
+        return 'Resumen';
+      case AppLanguage.french:
+        return 'Résumé';
+      case AppLanguage.german:
+        return 'Zusammenfassung';
+      case AppLanguage.englishUS:
+      case AppLanguage.englishUK:
+      case AppLanguage.englishIN:
+        return 'Summary';
     }
   }
 
-  String _summarizeText(String text) {
-    var cleaned = text.replaceFirst(RegExp(r'^Summary:\s*', caseSensitive: false), '').trim();
+  String _applyLanguageLocalization(String text, AppLanguage language) {
+    if (language == AppLanguage.englishUK || language == AppLanguage.englishIN) {
+      return _applyReplacements(text, _ukSpellingReplacements);
+    }
+    return text;
+  }
+
+  String _summarizeText(String text, {AppLanguage language = AppLanguage.englishUS}) {
+    var cleaned = text
+        .replaceFirst(
+          RegExp(r'^(Summary|Resumen|Résumé|Zusammenfassung):\s*', caseSensitive: false),
+          '',
+        )
+        .trim();
     final sentences = cleaned
         .split(RegExp(r'[.!?]+'))
         .map((s) => s.trim())
@@ -459,7 +514,7 @@ class RephraseService {
     core = core.replaceAll(RegExp(r'\s+'), ' ').trim();
     if (core.isEmpty) return '';
 
-    return 'Summary: ${_finalizeSentence(core)}';
+    return '${_summaryPrefix(language)}: ${_finalizeSentence(core)}';
   }
 
   static const Map<String, String> _expandAbbreviations = {

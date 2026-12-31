@@ -17,6 +17,7 @@ void main() {
     expect(find.byTooltip('Switch to dark mode'), findsOneWidget);
     expect(find.text('Estimate your rainwater potential'), findsOneWidget);
     expect(find.text('Quick Note'), findsOneWidget);
+    expect(find.text('English (US)'), findsOneWidget);
     expect(find.text('Rewrite History'), findsOneWidget);
     expect(find.text('No rewrites yet. Try any rewrite option above to save it here.'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
@@ -182,6 +183,12 @@ void main() {
     expect(find.text('We need to use rainwater before summer.'), findsWidgets);
     expect(find.text('From: It is necessary to utilize rainwater prior to summer.'), findsOneWidget);
     expect(find.text('Clear all'), findsOneWidget);
+
+    await tester.tap(find.text('English (US)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English (UK)').last);
+    await tester.pumpAndSettle();
+    expect(find.text('English (UK)'), findsOneWidget);
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Calculate'), findsWidgets);

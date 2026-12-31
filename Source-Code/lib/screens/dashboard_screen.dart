@@ -34,6 +34,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final List<RewriteHistoryEntry> _localHistory = [];
   final RephraseService _rephraseService = const RephraseService();
   RewriteMode? _activeRewriteMode;
+  AppLanguage _selectedLanguage = AppLanguage.englishUS;
   int _rephraseVariant = 0;
 
   List<RewriteHistoryEntry> get _history => widget.rewriteHistory ?? _localHistory;
@@ -92,6 +93,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final rewritten = await _rephraseService.rephrase(
       text,
       mode: mode,
+      language: _selectedLanguage,
       variant: _rephraseVariant,
     );
     if (!mounted) return;
@@ -149,6 +151,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             controller: _sentenceController,
             savedSentences: _savedSentences,
             activeRewriteMode: _activeRewriteMode,
+            selectedLanguage: _selectedLanguage,
+            onLanguageChanged: (language) => setState(() => _selectedLanguage = language),
             onRewrite: _rewriteSentence,
             onCopy: () => _copyText(_sentenceController.text),
             onSave: _saveSentence,
@@ -581,6 +585,8 @@ class _SentenceInputCard extends StatelessWidget {
     required this.controller,
     required this.savedSentences,
     required this.activeRewriteMode,
+    required this.selectedLanguage,
+    required this.onLanguageChanged,
     required this.onRewrite,
     required this.onCopy,
     required this.onSave,
@@ -593,6 +599,8 @@ class _SentenceInputCard extends StatelessWidget {
   final TextEditingController controller;
   final List<String> savedSentences;
   final RewriteMode? activeRewriteMode;
+  final AppLanguage selectedLanguage;
+  final ValueChanged<AppLanguage> onLanguageChanged;
   final ValueChanged<RewriteMode> onRewrite;
   final VoidCallback onCopy;
   final VoidCallback onSave;
@@ -645,6 +653,47 @@ class _SentenceInputCard extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
+                PopupMenuButton<AppLanguage>(
+                  initialValue: selectedLanguage,
+                  enabled: !isBusy,
+                  tooltip: 'Select language',
+                  onSelected: onLanguageChanged,
+                  itemBuilder: (context) => [
+                    for (final lang in AppLanguage.values)
+                      PopupMenuItem<AppLanguage>(
+                        value: lang,
+                        child: Row(
+                          children: [
+                            Expanded(child: Text(lang.label)),
+                            if (lang == selectedLanguage)
+                              Icon(Icons.check_rounded, size: 18, color: colors.primary),
+                          ],
+                        ),
+                      ),
+                  ],
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: colors.outlineVariant),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.language_rounded, size: 16, color: colors.primary),
+                        const SizedBox(width: 6),
+                        Text(
+                          selectedLanguage.label,
+                          style: textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(width: 2),
+                        Icon(Icons.arrow_drop_down_rounded, size: 18, color: colors.onSurfaceVariant),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
                 Text(
                   '${controller.text.length} characters',
                   style: textTheme.labelSmall?.copyWith(

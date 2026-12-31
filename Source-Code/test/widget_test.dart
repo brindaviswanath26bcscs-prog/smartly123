@@ -25,6 +25,7 @@ void main() {
     expect(find.text('Summarize'), findsOneWidget);
     expect(find.text('Expand'), findsOneWidget);
     expect(find.text('Synonyms'), findsOneWidget);
+    expect(find.text('Natural'), findsOneWidget);
     expect(find.text('Copy'), findsOneWidget);
     expect(find.text('AI Rephrase'), findsOneWidget);
     expect(find.text('Overview'), findsOneWidget);
@@ -158,6 +159,18 @@ void main() {
 
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Wash rooftop reservoir.'), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextField),
+      'It is necessary to utilize rainwater prior to summer.',
+    );
+    await tester.pump();
+    await tester.tap(find.text('Natural'));
+    await tester.pump();
+    expect(find.text('Smoothing...'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('We need to use rainwater before summer.'), findsOneWidget);
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Calculate'), findsWidgets);

@@ -15,6 +15,7 @@ enum RewriteMode {
   summarize,
   expand,
   synonyms,
+  natural,
 }
 
 /// Provides AI-style sentence rephrasing and Simple English rewriting.
@@ -347,6 +348,33 @@ class RephraseService {
     'collect': 'harvest',
   };
 
+  static const Map<String, String> _naturalReplacements = {
+    'it is necessary to': 'we need to',
+    'it is important to': 'make sure to',
+    'in order to': 'to',
+    'due to the fact that': 'because',
+    'at this point in time': 'right now',
+    'has the ability to': 'can',
+    'is able to': 'can',
+    'are able to': 'can',
+    'utilize': 'use',
+    'obtain': 'get',
+    'purchase': 'buy',
+    'commence': 'start',
+    'terminate': 'stop',
+    'prior to': 'before',
+    'subsequent to': 'after',
+    'regarding': 'about',
+    'numerous': 'many',
+    'sufficient': 'enough',
+    'cannot': "can't",
+    'do not': "don't",
+    'will not': "won't",
+    'i am': "I'm",
+    'we are': "we're",
+    'it is': "it's",
+  };
+
   static const Map<RewriteMode, Map<String, String>> _modeReplacements = {
     RewriteMode.simpleEnglish: _simpleEnglishReplacements,
     RewriteMode.formal: _formalReplacements,
@@ -359,6 +387,7 @@ class RephraseService {
     RewriteMode.grammar: _grammarReplacements,
     RewriteMode.spelling: _spellingReplacements,
     RewriteMode.vocabulary: _vocabularyReplacements,
+    RewriteMode.natural: _naturalReplacements,
   };
 
   /// Rewrites [input] using the requested [mode].

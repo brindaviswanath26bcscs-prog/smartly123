@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../services/rephrase_service.dart';
@@ -39,6 +40,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _sentenceController.clear();
       _rephraseVariant = 0;
     });
+  }
+
+  Future<void> _copySentence() async {
+    final text = _sentenceController.text.trim();
+    if (text.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Copied to clipboard'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   Future<void> _rewriteSentence(RewriteMode mode) async {
@@ -92,6 +106,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             savedSentences: _savedSentences,
             activeRewriteMode: _activeRewriteMode,
             onRewrite: _rewriteSentence,
+            onCopy: _copySentence,
             onSave: _saveSentence,
             onClear: () => setState(() {
               _sentenceController.clear();
@@ -488,6 +503,7 @@ class _SentenceInputCard extends StatelessWidget {
     required this.savedSentences,
     required this.activeRewriteMode,
     required this.onRewrite,
+    required this.onCopy,
     required this.onSave,
     required this.onClear,
     required this.onChanged,
@@ -499,6 +515,7 @@ class _SentenceInputCard extends StatelessWidget {
   final List<String> savedSentences;
   final RewriteMode? activeRewriteMode;
   final ValueChanged<RewriteMode> onRewrite;
+  final VoidCallback onCopy;
   final VoidCallback onSave;
   final VoidCallback onClear;
   final ValueChanged<String> onChanged;
@@ -682,6 +699,11 @@ class _SentenceInputCard extends StatelessWidget {
                     isLoading: activeRewriteMode == RewriteMode.polish,
                     onPressed: hasText && !isBusy ? () => onRewrite(RewriteMode.polish) : null,
                     colors: colors,
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: hasText && !isBusy ? onCopy : null,
+                    icon: const Icon(Icons.copy_rounded, size: 18),
+                    label: const Text('Copy'),
                   ),
                   FilledButton.tonalIcon(
                     onPressed: hasText && !isBusy ? onSave : null,

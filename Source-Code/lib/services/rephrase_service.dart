@@ -3,6 +3,7 @@ enum RewriteMode {
   polish,
   simpleEnglish,
   formal,
+  professional,
 }
 
 /// Provides AI-style sentence rephrasing and Simple English rewriting.
@@ -94,6 +95,43 @@ class RephraseService {
     'also': 'furthermore',
   };
 
+  static const Map<String, String> _professionalReplacements = {
+    "can't": 'cannot',
+    "don't": 'do not',
+    "won't": 'will not',
+    "i'm": 'I am',
+    'cant': 'cannot',
+    'dont': 'do not',
+    'wont': 'will not',
+    'im': 'I am',
+    'gonna': 'planning to',
+    'wanna': 'would like to',
+    'need to': 'should',
+    'must': 'should',
+    'check': 'review',
+    'inspect': 'review',
+    'fix': 'address',
+    'rectify': 'address',
+    'get': 'acquire',
+    'buy': 'procure',
+    'help': 'support',
+    'start': 'initiate',
+    'end': 'finalize',
+    'make sure': 'ensure',
+    'right away': 'promptly',
+    'a lot of': 'substantial',
+    'very good': 'strong',
+    'very bad': 'concerning',
+    'thanks': 'thank you',
+    'asap': 'at your earliest convenience',
+  };
+
+  static const Map<RewriteMode, Map<String, String>> _modeReplacements = {
+    RewriteMode.simpleEnglish: _simpleEnglishReplacements,
+    RewriteMode.formal: _formalReplacements,
+    RewriteMode.professional: _professionalReplacements,
+  };
+
   /// Rewrites [input] using the requested [mode].
   Future<String> rephrase(
     String input, {
@@ -105,15 +143,10 @@ class RephraseService {
     var cleaned = input.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (cleaned.isEmpty) return '';
 
-    if (mode == RewriteMode.simpleEnglish) {
+    final replacements = _modeReplacements[mode];
+    if (replacements != null) {
       cleaned = cleaned.replaceFirst(RegExp(r'^Summary:\s*', caseSensitive: false), '');
-      cleaned = _applyReplacements(cleaned, _simpleEnglishReplacements);
-      return _finalizeSentence(cleaned);
-    }
-
-    if (mode == RewriteMode.formal) {
-      cleaned = cleaned.replaceFirst(RegExp(r'^Summary:\s*', caseSensitive: false), '');
-      cleaned = _applyReplacements(cleaned, _formalReplacements);
+      cleaned = _applyReplacements(cleaned, replacements);
       return _finalizeSentence(cleaned);
     }
 

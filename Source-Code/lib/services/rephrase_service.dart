@@ -4,6 +4,7 @@ enum RewriteMode {
   simpleEnglish,
   formal,
   professional,
+  casual,
 }
 
 /// Provides AI-style sentence rephrasing and Simple English rewriting.
@@ -126,10 +127,43 @@ class RephraseService {
     'asap': 'at your earliest convenience',
   };
 
+  static const Map<String, String> _casualReplacements = {
+    'cannot': "can't",
+    'do not': "don't",
+    'will not': "won't",
+    'i am': "I'm",
+    'must': 'need to',
+    'ought to': 'should',
+    'inspect': 'check out',
+    'review': 'check out',
+    'rectify': 'fix',
+    'address': 'fix',
+    'obtain': 'grab',
+    'acquire': 'grab',
+    'purchase': 'pick up',
+    'procure': 'pick up',
+    'assist': 'help',
+    'support': 'help',
+    'commence': 'kick off',
+    'initiate': 'kick off',
+    'conclude': 'wrap up',
+    'finalize': 'wrap up',
+    'approximately': 'around',
+    'substantial': 'lots of',
+    'ensure': 'make sure',
+    'immediately': 'soon',
+    'promptly': 'soon',
+    'however': 'though',
+    'therefore': 'so',
+    'furthermore': 'plus',
+    'thank you': 'thanks',
+  };
+
   static const Map<RewriteMode, Map<String, String>> _modeReplacements = {
     RewriteMode.simpleEnglish: _simpleEnglishReplacements,
     RewriteMode.formal: _formalReplacements,
     RewriteMode.professional: _professionalReplacements,
+    RewriteMode.casual: _casualReplacements,
   };
 
   /// Rewrites [input] using the requested [mode].

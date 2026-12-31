@@ -6,6 +6,7 @@ enum RewriteMode {
   professional,
   casual,
   creative,
+  friendly,
 }
 
 /// Provides AI-style sentence rephrasing and Simple English rewriting.
@@ -178,12 +179,34 @@ class RephraseService {
     'clean': 'refresh',
   };
 
+  static const Map<String, String> _friendlyReplacements = {
+    'must': 'let us',
+    'should': 'let us',
+    'need to': 'let us',
+    'explore': 'take a look at',
+    'inspect': 'take a look at',
+    'review': 'take a look at',
+    'check': 'take a look at',
+    'fix': 'tidy up',
+    'rectify': 'tidy up',
+    'ensure': 'make sure',
+    'assist': 'help out',
+    'help': 'help out',
+    'cannot': "can't",
+    'do not': "don't",
+    'will not': "won't",
+    'suboptimal': 'a bit tricky',
+    'thank you': 'thanks so much',
+    'thanks': 'thanks so much',
+  };
+
   static const Map<RewriteMode, Map<String, String>> _modeReplacements = {
     RewriteMode.simpleEnglish: _simpleEnglishReplacements,
     RewriteMode.formal: _formalReplacements,
     RewriteMode.professional: _professionalReplacements,
     RewriteMode.casual: _casualReplacements,
     RewriteMode.creative: _creativeReplacements,
+    RewriteMode.friendly: _friendlyReplacements,
   };
 
   /// Rewrites [input] using the requested [mode].

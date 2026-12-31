@@ -16,6 +16,7 @@ void main() {
     expect(find.text('Professional'), findsOneWidget);
     expect(find.text('Casual'), findsOneWidget);
     expect(find.text('Creative'), findsOneWidget);
+    expect(find.text('Friendly'), findsOneWidget);
     expect(find.text('AI Rephrase'), findsOneWidget);
     expect(find.text('Overview'), findsOneWidget);
     expect(find.text('Quick Actions'), findsOneWidget);
@@ -66,6 +67,13 @@ void main() {
 
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Should explore roof gutters.'), findsOneWidget);
+
+    await tester.tap(find.text('Friendly'));
+    await tester.pump();
+    expect(find.text('Warming up...'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Let us take a look at roof gutters.'), findsOneWidget);
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Calculate'), findsWidgets);

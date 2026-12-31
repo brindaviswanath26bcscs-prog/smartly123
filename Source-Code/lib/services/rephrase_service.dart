@@ -1,4 +1,10 @@
-/// Provides AI-style sentence rephrasing for the Quick Note input.
+/// Rewrite styles supported by [RephraseService].
+enum RewriteMode {
+  polish,
+  simpleEnglish,
+}
+
+/// Provides AI-style sentence rephrasing and Simple English rewriting.
 class RephraseService {
   const RephraseService();
 
@@ -20,33 +26,88 @@ class RephraseService {
     'make sure': 'ensure',
   };
 
-  /// Rephrases [input] into a clearer, more polished sentence.
-  Future<String> rephrase(String input, {int variant = 0}) async {
+  static const Map<String, String> _simpleEnglishReplacements = {
+    'in order to': 'to',
+    'due to the fact that': 'because',
+    'at this point in time': 'now',
+    'prioritized for action': 'top priority',
+    'utilize': 'use',
+    'implement': 'set up',
+    'approximately': 'about',
+    'suboptimal': 'not great',
+    'obtain': 'get',
+    'resolve': 'fix',
+    'ensure': 'make sure',
+    'significant': 'a lot of',
+    'excellent': 'very good',
+    'demonstrate': 'show',
+    'require': 'need',
+    'commence': 'start',
+    'terminate': 'end',
+    'assist': 'help',
+    'sufficient': 'enough',
+    'consequently': 'so',
+    'therefore': 'so',
+    'however': 'but',
+    'additionally': 'also',
+    'frequently': 'often',
+    'immediately': 'right away',
+    'currently': 'now',
+    'individual': 'person',
+    'purchase': 'buy',
+    'review': 'check',
+    'should': 'need to',
+  };
+
+  /// Rewrites [input] using the requested [mode].
+  Future<String> rephrase(
+    String input, {
+    RewriteMode mode = RewriteMode.polish,
+    int variant = 0,
+  }) async {
     await Future<void>.delayed(const Duration(milliseconds: 350));
 
     var cleaned = input.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (cleaned.isEmpty) return '';
 
-    for (final entry in _polishReplacements.entries) {
-      cleaned = cleaned.replaceAll(
-        RegExp(RegExp.escape(entry.key), caseSensitive: false),
-        entry.value,
-      );
+    if (mode == RewriteMode.simpleEnglish) {
+      cleaned = cleaned.replaceFirst(RegExp(r'^Summary:\s*', caseSensitive: false), '');
+      cleaned = _applyReplacements(cleaned, _simpleEnglishReplacements);
+      return _finalizeSentence(cleaned);
     }
 
-    cleaned = cleaned[0].toUpperCase() + cleaned.substring(1);
-    if (!RegExp(r'[.!?]$').hasMatch(cleaned)) {
-      cleaned = '$cleaned.';
-    }
+    cleaned = _applyReplacements(cleaned, _polishReplacements);
+    final finalized = _finalizeSentence(cleaned);
 
     switch (variant % 3) {
       case 1:
-        return 'Summary: $cleaned';
+        return 'Summary: $finalized';
       case 2:
-        final withoutPeriod = cleaned.substring(0, cleaned.length - 1);
+        final withoutPeriod = finalized.substring(0, finalized.length - 1);
         return '$withoutPeriod — prioritized for action.';
       default:
-        return cleaned;
+        return finalized;
     }
+  }
+
+  String _applyReplacements(String text, Map<String, String> replacements) {
+    var result = text;
+    for (final entry in replacements.entries) {
+      result = result.replaceAll(
+        RegExp(r'\b' + RegExp.escape(entry.key.trim()) + r'\b', caseSensitive: false),
+        entry.value,
+      );
+    }
+    return result;
+  }
+
+  String _finalizeSentence(String text) {
+    var result = text.trim();
+    if (result.isEmpty) return '';
+    result = result[0].toUpperCase() + result.substring(1);
+    if (!RegExp(r'[.!?]$').hasMatch(result)) {
+      result = '$result.';
+    }
+    return result;
   }
 }

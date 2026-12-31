@@ -22,7 +22,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final TextEditingController _sentenceController = TextEditingController();
   final List<String> _savedSentences = [];
   final RephraseService _rephraseService = const RephraseService();
-  bool _isRephrasing = false;
+  RewriteMode? _activeRewriteMode;
   int _rephraseVariant = 0;
 
   @override
@@ -41,23 +41,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
     });
   }
 
-  Future<void> _rephraseSentence() async {
+  Future<void> _rewriteSentence(RewriteMode mode) async {
     final text = _sentenceController.text.trim();
-    if (text.isEmpty || _isRephrasing) return;
+    if (text.isEmpty || _activeRewriteMode != null) return;
 
-    setState(() => _isRephrasing = true);
-    final rephrased = await _rephraseService.rephrase(
+    setState(() => _activeRewriteMode = mode);
+    final rewritten = await _rephraseService.rephrase(
       text,
+      mode: mode,
       variant: _rephraseVariant,
     );
     if (!mounted) return;
 
     setState(() {
-      _isRephrasing = false;
-      _rephraseVariant++;
+      _activeRewriteMode = null;
+      if (mode == RewriteMode.polish) {
+        _rephraseVariant++;
+      } else {
+        _rephraseVariant = 0;
+      }
       _sentenceController.value = TextEditingValue(
-        text: rephrased,
-        selection: TextSelection.collapsed(offset: rephrased.length),
+        text: rewritten,
+        selection: TextSelection.collapsed(offset: rewritten.length),
       );
     });
   }
@@ -85,8 +90,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           _SentenceInputCard(
             controller: _sentenceController,
             savedSentences: _savedSentences,
-            isRephrasing: _isRephrasing,
-            onRephrase: _rephraseSentence,
+            activeRewriteMode: _activeRewriteMode,
+            onRephrase: () => _rewriteSentence(RewriteMode.polish),
+            onSimplify: () => _rewriteSentence(RewriteMode.simpleEnglish),
             onSave: _saveSentence,
             onClear: () => setState(() {
               _sentenceController.clear();
@@ -481,8 +487,9 @@ class _SentenceInputCard extends StatelessWidget {
   const _SentenceInputCard({
     required this.controller,
     required this.savedSentences,
-    required this.isRephrasing,
+    required this.activeRewriteMode,
     required this.onRephrase,
+    required this.onSimplify,
     required this.onSave,
     required this.onClear,
     required this.onChanged,
@@ -492,8 +499,9 @@ class _SentenceInputCard extends StatelessWidget {
 
   final TextEditingController controller;
   final List<String> savedSentences;
-  final bool isRephrasing;
+  final RewriteMode? activeRewriteMode;
   final VoidCallback onRephrase;
+  final VoidCallback onSimplify;
   final VoidCallback onSave;
   final VoidCallback onClear;
   final ValueChanged<String> onChanged;
@@ -503,6 +511,7 @@ class _SentenceInputCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasText = controller.text.trim().isNotEmpty;
+    final isBusy = activeRewriteMode != null;
 
     return Card(
       color: colors.surfaceContainerLow,
@@ -550,7 +559,7 @@ class _SentenceInputCard extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                if (hasText && !isRephrasing)
+                if (hasText && !isBusy)
                   TextButton(
                     onPressed: onClear,
                     child: const Text('Clear'),
@@ -565,26 +574,28 @@ class _SentenceInputCard extends StatelessWidget {
                 runSpacing: 8,
                 alignment: WrapAlignment.end,
                 children: [
-                OutlinedButton.icon(
-                  onPressed: hasText && !isRephrasing ? onRephrase : null,
-                  icon: isRephrasing
-                      ? SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: colors.primary,
-                          ),
-                        )
-                      : const Icon(Icons.auto_awesome_rounded, size: 18),
-                  label: Text(isRephrasing ? 'Rephrasing...' : 'AI Rephrase'),
-                ),
-                FilledButton.tonalIcon(
-                  onPressed: hasText && !isRephrasing ? onSave : null,
-                  icon: const Icon(Icons.check_rounded, size: 18),
-                  label: const Text('Save'),
-                ),
-              ],
+                  _RewriteButton(
+                    label: 'Simple English',
+                    loadingLabel: 'Simplifying...',
+                    icon: Icons.short_text_rounded,
+                    isLoading: activeRewriteMode == RewriteMode.simpleEnglish,
+                    onPressed: hasText && !isBusy ? onSimplify : null,
+                    colors: colors,
+                  ),
+                  _RewriteButton(
+                    label: 'AI Rephrase',
+                    loadingLabel: 'Rephrasing...',
+                    icon: Icons.auto_awesome_rounded,
+                    isLoading: activeRewriteMode == RewriteMode.polish,
+                    onPressed: hasText && !isBusy ? onRephrase : null,
+                    colors: colors,
+                  ),
+                  FilledButton.tonalIcon(
+                    onPressed: hasText && !isBusy ? onSave : null,
+                    icon: const Icon(Icons.check_rounded, size: 18),
+                    label: const Text('Save'),
+                  ),
+                ],
               ),
             ),
             if (savedSentences.isNotEmpty) ...[
@@ -616,6 +627,42 @@ class _SentenceInputCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _RewriteButton extends StatelessWidget {
+  const _RewriteButton({
+    required this.label,
+    required this.loadingLabel,
+    required this.icon,
+    required this.isLoading,
+    required this.onPressed,
+    required this.colors,
+  });
+
+  final String label;
+  final String loadingLabel;
+  final IconData icon;
+  final bool isLoading;
+  final VoidCallback? onPressed;
+  final ColorScheme colors;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton.icon(
+      onPressed: onPressed,
+      icon: isLoading
+          ? SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: colors.primary,
+              ),
+            )
+          : Icon(icon, size: 18),
+      label: Text(isLoading ? loadingLabel : label),
     );
   }
 }

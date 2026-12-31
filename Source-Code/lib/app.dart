@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'models/rewrite_history_entry.dart';
 import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
@@ -16,6 +17,7 @@ class RainWaterApp extends StatefulWidget {
 class _RainWaterAppState extends State<RainWaterApp> {
   final ThemeMode _themeMode = ThemeMode.system;
   int _selectedIndex = 0;
+  final List<RewriteHistoryEntry> _rewriteHistory = [];
 
   @override
   Widget build(BuildContext context) {
@@ -24,9 +26,15 @@ class _RainWaterAppState extends State<RainWaterApp> {
         onCalculate: () => setState(() => _selectedIndex = 1),
         onHistory: () => setState(() => _selectedIndex = 2),
         onGuide: () => setState(() => _selectedIndex = 3),
+        rewriteHistory: _rewriteHistory,
+        onRewriteRecorded: (entry) => setState(() => _rewriteHistory.insert(0, entry)),
+        onClearRewriteHistory: () => setState(() => _rewriteHistory.clear()),
       ),
       const CalculatorScreen(),
-      const HistoryScreen(),
+      HistoryScreen(
+        rewriteHistory: _rewriteHistory,
+        onClearHistory: () => setState(() => _rewriteHistory.clear()),
+      ),
       const GuideScreen(),
     ];
 

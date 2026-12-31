@@ -10,6 +10,8 @@ void main() {
     expect(find.text('Smartly'), findsOneWidget);
     expect(find.text('Estimate your rainwater potential'), findsOneWidget);
     expect(find.text('Quick Note'), findsOneWidget);
+    expect(find.text('Rewrite History'), findsOneWidget);
+    expect(find.text('No rewrites yet. Try any rewrite option above to save it here.'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
     expect(find.text('Simple English'), findsOneWidget);
     expect(find.text('Formal'), findsOneWidget);
@@ -41,63 +43,63 @@ void main() {
     expect(find.text('Rephrasing...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Should review roof gutters.'), findsOneWidget);
+    expect(find.text('Should review roof gutters.'), findsWidgets);
 
     await tester.tap(find.text('Simple English'));
     await tester.pump();
     expect(find.text('Simplifying...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Need to check roof gutters.'), findsOneWidget);
+    expect(find.text('Need to check roof gutters.'), findsWidgets);
 
     await tester.tap(find.text('Formal'));
     await tester.pump();
     expect(find.text('Refining...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Must inspect roof gutters.'), findsOneWidget);
+    expect(find.text('Must inspect roof gutters.'), findsWidgets);
 
     await tester.tap(find.text('Professional'));
     await tester.pump();
     expect(find.text('Polishing...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Should review roof gutters.'), findsOneWidget);
+    expect(find.text('Should review roof gutters.'), findsWidgets);
 
     await tester.tap(find.text('Casual'));
     await tester.pump();
     expect(find.text('Relaxing...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Should check out roof gutters.'), findsOneWidget);
+    expect(find.text('Should check out roof gutters.'), findsWidgets);
 
     await tester.tap(find.text('Creative'));
     await tester.pump();
     expect(find.text('Crafting...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Should explore roof gutters.'), findsOneWidget);
+    expect(find.text('Should explore roof gutters.'), findsWidgets);
 
     await tester.tap(find.text('Friendly'));
     await tester.pump();
     expect(find.text('Warming up...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Let us take a look at roof gutters.'), findsOneWidget);
+    expect(find.text('Let us take a look at roof gutters.'), findsWidgets);
 
     await tester.tap(find.text('Concise'));
     await tester.pump();
     expect(find.text('Shortening...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Check roof gutters.'), findsOneWidget);
+    expect(find.text('Check roof gutters.'), findsWidgets);
 
     await tester.tap(find.text('Detailed'));
     await tester.pump();
     expect(find.text('Expanding...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Thoroughly inspect and verify roof gutters.'), findsOneWidget);
+    expect(find.text('Thoroughly inspect and verify roof gutters.'), findsWidgets);
 
     await tester.enterText(find.byType(TextField), 'i cant seperate alot of rainwater');
     await tester.pump();
@@ -106,7 +108,7 @@ void main() {
     expect(find.text('Checking...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text("I can't separate a lot of rainwater."), findsOneWidget);
+    expect(find.text("I can't separate a lot of rainwater."), findsWidgets);
 
     await tester.enterText(find.byType(TextField), 'check teh guters tommorow becuase of rain');
     await tester.pump();
@@ -115,7 +117,7 @@ void main() {
     expect(find.text('Fixing...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Check the gutters tomorrow because of rain.'), findsOneWidget);
+    expect(find.text('Check the gutters tomorrow because of rain.'), findsWidgets);
 
     await tester.enterText(find.byType(TextField), 'collect and save good rainwater');
     await tester.pump();
@@ -124,7 +126,7 @@ void main() {
     expect(find.text('Enriching...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Harvest and conserve exceptional rainwater.'), findsOneWidget);
+    expect(find.text('Harvest and conserve exceptional rainwater.'), findsWidgets);
 
     await tester.enterText(
       find.byType(TextField),
@@ -136,7 +138,7 @@ void main() {
     expect(find.text('Summarizing...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Summary: We should clean the roof gutters before rain.'), findsOneWidget);
+    expect(find.text('Summary: We should clean the roof gutters before rain.'), findsWidgets);
 
     await tester.enterText(find.byType(TextField), 'Clean roof gutters');
     await tester.pump();
@@ -145,7 +147,7 @@ void main() {
     expect(find.text('Elaborating...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Clean roof gutters to ensure clarity and consistent progress.'), findsOneWidget);
+    expect(find.text('Clean roof gutters to ensure clarity and consistent progress.'), findsWidgets);
 
     await tester.tap(find.text('Copy'));
     await tester.pump();
@@ -158,7 +160,7 @@ void main() {
     expect(find.text('Swapping...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Wash rooftop reservoir.'), findsOneWidget);
+    expect(find.text('Wash rooftop reservoir.'), findsWidgets);
 
     await tester.enterText(
       find.byType(TextField),
@@ -170,7 +172,9 @@ void main() {
     expect(find.text('Smoothing...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('We need to use rainwater before summer.'), findsOneWidget);
+    expect(find.text('We need to use rainwater before summer.'), findsWidgets);
+    expect(find.text('From: It is necessary to utilize rainwater prior to summer.'), findsOneWidget);
+    expect(find.text('Clear all'), findsOneWidget);
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Calculate'), findsWidgets);

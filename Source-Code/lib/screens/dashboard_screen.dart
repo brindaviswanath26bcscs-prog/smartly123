@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../models/rewrite_history_entry.dart';
 import '../services/rephrase_service.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -9,11 +10,17 @@ class DashboardScreen extends StatefulWidget {
     required this.onCalculate,
     this.onHistory,
     this.onGuide,
+    this.rewriteHistory,
+    this.onRewriteRecorded,
+    this.onClearRewriteHistory,
   });
 
   final VoidCallback onCalculate;
   final VoidCallback? onHistory;
   final VoidCallback? onGuide;
+  final List<RewriteHistoryEntry>? rewriteHistory;
+  final ValueChanged<RewriteHistoryEntry>? onRewriteRecorded;
+  final VoidCallback? onClearRewriteHistory;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -22,9 +29,12 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   final TextEditingController _sentenceController = TextEditingController();
   final List<String> _savedSentences = [];
+  final List<RewriteHistoryEntry> _localHistory = [];
   final RephraseService _rephraseService = const RephraseService();
   RewriteMode? _activeRewriteMode;
   int _rephraseVariant = 0;
+
+  List<RewriteHistoryEntry> get _history => widget.rewriteHistory ?? _localHistory;
 
   @override
   void dispose() {
@@ -42,10 +52,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     });
   }
 
-  Future<void> _copySentence() async {
-    final text = _sentenceController.text.trim();
-    if (text.isEmpty) return;
-    await Clipboard.setData(ClipboardData(text: text));
+  Future<void> _copyText(String text) async {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: trimmed));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -53,6 +63,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
         behavior: SnackBarBehavior.floating,
       ),
     );
+  }
+
+  void _restoreRewrite(RewriteHistoryEntry entry) {
+    setState(() {
+      _sentenceController.value = TextEditingValue(
+        text: entry.rewritten,
+        selection: TextSelection.collapsed(offset: entry.rewritten.length),
+      );
+    });
+  }
+
+  void _clearRewriteHistory() {
+    if (widget.onClearRewriteHistory != null) {
+      widget.onClearRewriteHistory!();
+    } else {
+      setState(() => _localHistory.clear());
+    }
   }
 
   Future<void> _rewriteSentence(RewriteMode mode) async {
@@ -67,6 +94,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
     if (!mounted) return;
 
+    final entry = RewriteHistoryEntry(
+      original: text,
+      rewritten: rewritten,
+      mode: mode,
+      createdAt: DateTime.now(),
+    );
+
     setState(() {
       _activeRewriteMode = null;
       if (mode == RewriteMode.polish || mode == RewriteMode.synonyms) {
@@ -74,11 +108,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
       } else {
         _rephraseVariant = 0;
       }
+      if (widget.onRewriteRecorded == null) {
+        _localHistory.insert(0, entry);
+      }
       _sentenceController.value = TextEditingValue(
         text: rewritten,
         selection: TextSelection.collapsed(offset: rewritten.length),
       );
     });
+    widget.onRewriteRecorded?.call(entry);
   }
 
   @override
@@ -106,13 +144,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
             savedSentences: _savedSentences,
             activeRewriteMode: _activeRewriteMode,
             onRewrite: _rewriteSentence,
-            onCopy: _copySentence,
+            onCopy: () => _copyText(_sentenceController.text),
             onSave: _saveSentence,
             onClear: () => setState(() {
               _sentenceController.clear();
               _rephraseVariant = 0;
             }),
             onChanged: (_) => setState(() {}),
+            colors: colors,
+            textTheme: textTheme,
+          ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              _SectionTitle(title: 'Rewrite History', textTheme: textTheme),
+              const Spacer(),
+              if (_history.isNotEmpty)
+                TextButton(
+                  onPressed: _clearRewriteHistory,
+                  child: const Text('Clear all'),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _RewriteHistorySection(
+            entries: _history,
+            onRestore: _restoreRewrite,
+            onCopy: (entry) => _copyText(entry.rewritten),
             colors: colors,
             textTheme: textTheme,
           ),
@@ -794,6 +852,111 @@ class _RewriteButton extends StatelessWidget {
             )
           : Icon(icon, size: 18),
       label: Text(isLoading ? loadingLabel : label),
+    );
+  }
+}
+
+class _RewriteHistorySection extends StatelessWidget {
+  const _RewriteHistorySection({
+    required this.entries,
+    required this.onRestore,
+    required this.onCopy,
+    required this.colors,
+    required this.textTheme,
+  });
+
+  final List<RewriteHistoryEntry> entries;
+  final ValueChanged<RewriteHistoryEntry> onRestore;
+  final ValueChanged<RewriteHistoryEntry> onCopy;
+  final ColorScheme colors;
+  final TextTheme textTheme;
+
+  @override
+  Widget build(BuildContext context) {
+    if (entries.isEmpty) {
+      return Card(
+        color: colors.surfaceContainerLow,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(Icons.history_rounded, color: colors.onSurfaceVariant, size: 20),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'No rewrites yet. Try any rewrite option above to save it here.',
+                  style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        for (final entry in entries.take(5))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Card(
+              color: colors.surfaceContainerLow,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: colors.primaryContainer.withValues(alpha: 0.6),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            entry.modeLabel,
+                            style: textTheme.labelSmall?.copyWith(
+                              color: colors.onPrimaryContainer,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          onPressed: () => onRestore(entry),
+                          icon: const Icon(Icons.replay_rounded, size: 18),
+                          tooltip: 'Use in editor',
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        IconButton(
+                          onPressed: () => onCopy(entry),
+                          icon: const Icon(Icons.copy_rounded, size: 18),
+                          tooltip: 'Copy rewrite',
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      entry.rewritten,
+                      style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'From: ${entry.original}',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

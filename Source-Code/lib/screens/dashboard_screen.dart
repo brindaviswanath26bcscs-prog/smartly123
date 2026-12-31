@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     super.key,
     required this.onCalculate,
@@ -11,6 +11,29 @@ class DashboardScreen extends StatelessWidget {
   final VoidCallback onCalculate;
   final VoidCallback? onHistory;
   final VoidCallback? onGuide;
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  final TextEditingController _sentenceController = TextEditingController();
+  final List<String> _savedSentences = [];
+
+  @override
+  void dispose() {
+    _sentenceController.dispose();
+    super.dispose();
+  }
+
+  void _saveSentence() {
+    final text = _sentenceController.text.trim();
+    if (text.isEmpty) return;
+    setState(() {
+      _savedSentences.insert(0, text);
+      _sentenceController.clear();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +47,23 @@ class DashboardScreen extends StatelessWidget {
         children: [
           _HomeHeader(colors: colors, textTheme: textTheme),
           const SizedBox(height: 20),
-          _HeroCard(colors: colors, textTheme: textTheme, onCalculate: onCalculate),
+          _HeroCard(
+            colors: colors,
+            textTheme: textTheme,
+            onCalculate: widget.onCalculate,
+          ),
+          const SizedBox(height: 24),
+          _SectionTitle(title: 'Quick Note', textTheme: textTheme),
+          const SizedBox(height: 12),
+          _SentenceInputCard(
+            controller: _sentenceController,
+            savedSentences: _savedSentences,
+            onSave: _saveSentence,
+            onClear: () => setState(() => _sentenceController.clear()),
+            onChanged: (_) => setState(() {}),
+            colors: colors,
+            textTheme: textTheme,
+          ),
           const SizedBox(height: 24),
           _SectionTitle(title: 'Overview', textTheme: textTheme),
           const SizedBox(height: 12),
@@ -64,7 +103,7 @@ class DashboardScreen extends StatelessWidget {
                   label: 'Calculate',
                   subtitle: 'New estimate',
                   color: colors.primary,
-                  onTap: onCalculate,
+                  onTap: widget.onCalculate,
                 ),
               ),
               const SizedBox(width: 12),
@@ -74,7 +113,7 @@ class DashboardScreen extends StatelessWidget {
                   label: 'History',
                   subtitle: 'Saved plans',
                   color: colors.secondary,
-                  onTap: onHistory,
+                  onTap: widget.onHistory,
                 ),
               ),
               const SizedBox(width: 12),
@@ -84,7 +123,7 @@ class DashboardScreen extends StatelessWidget {
                   label: 'Guide',
                   subtitle: 'Best practices',
                   color: colors.tertiary,
-                  onTap: onGuide,
+                  onTap: widget.onGuide,
                 ),
               ),
             ],
@@ -400,6 +439,121 @@ class _QuickActionCard extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SentenceInputCard extends StatelessWidget {
+  const _SentenceInputCard({
+    required this.controller,
+    required this.savedSentences,
+    required this.onSave,
+    required this.onClear,
+    required this.onChanged,
+    required this.colors,
+    required this.textTheme,
+  });
+
+  final TextEditingController controller;
+  final List<String> savedSentences;
+  final VoidCallback onSave;
+  final VoidCallback onClear;
+  final ValueChanged<String> onChanged;
+  final ColorScheme colors;
+  final TextTheme textTheme;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasText = controller.text.trim().isNotEmpty;
+
+    return Card(
+      color: colors.surfaceContainerLow,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: controller,
+              onChanged: onChanged,
+              minLines: 3,
+              maxLines: 5,
+              keyboardType: TextInputType.multiline,
+              textInputAction: TextInputAction.newline,
+              decoration: InputDecoration(
+                hintText: 'Write a sentence or note...',
+                hintStyle: textTheme.bodyMedium?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+                filled: true,
+                fillColor: colors.surface,
+                contentPadding: const EdgeInsets.all(14),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide(color: colors.outlineVariant),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide(color: colors.outlineVariant),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide(color: colors.primary, width: 1.5),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Text(
+                  '${controller.text.length} characters',
+                  style: textTheme.labelSmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const Spacer(),
+                if (hasText)
+                  TextButton(
+                    onPressed: onClear,
+                    child: const Text('Clear'),
+                  ),
+                const SizedBox(width: 8),
+                FilledButton.tonalIcon(
+                  onPressed: hasText ? onSave : null,
+                  icon: const Icon(Icons.check_rounded, size: 18),
+                  label: const Text('Save'),
+                ),
+              ],
+            ),
+            if (savedSentences.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              const Divider(height: 1),
+              const SizedBox(height: 12),
+              for (final sentence in savedSentences.take(3))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.format_quote_rounded,
+                        size: 18,
+                        color: colors.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          sentence,
+                          style: textTheme.bodyMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ],
         ),
       ),
     );

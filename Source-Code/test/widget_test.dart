@@ -3,6 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:rainwater_calculator/app.dart';
 
+Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.tap(finder);
+}
+
 void main() {
   testWidgets('Smartly home screen renders overview, sentence box, rewrite actions, and navigation', (tester) async {
     await tester.pumpWidget(const RainWaterApp());
@@ -47,63 +52,63 @@ void main() {
     await tester.pump();
     expect(find.text('need to check roof gutters'), findsOneWidget);
 
-    await tester.tap(find.text('AI Rephrase'));
+    await _tapVisible(tester, find.text('AI Rephrase'));
     await tester.pump();
     expect(find.text('Rephrasing...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Should review roof gutters.'), findsWidgets);
 
-    await tester.tap(find.text('Simple English'));
+    await _tapVisible(tester, find.text('Simple English'));
     await tester.pump();
     expect(find.text('Simplifying...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Need to check roof gutters.'), findsWidgets);
 
-    await tester.tap(find.text('Formal'));
+    await _tapVisible(tester, find.text('Formal'));
     await tester.pump();
     expect(find.text('Refining...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Must inspect roof gutters.'), findsWidgets);
 
-    await tester.tap(find.text('Professional'));
+    await _tapVisible(tester, find.text('Professional'));
     await tester.pump();
     expect(find.text('Polishing...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Should review roof gutters.'), findsWidgets);
 
-    await tester.tap(find.text('Casual'));
+    await _tapVisible(tester, find.text('Casual'));
     await tester.pump();
     expect(find.text('Relaxing...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Should check out roof gutters.'), findsWidgets);
 
-    await tester.tap(find.text('Creative'));
+    await _tapVisible(tester, find.text('Creative'));
     await tester.pump();
     expect(find.text('Crafting...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Should explore roof gutters.'), findsWidgets);
 
-    await tester.tap(find.text('Friendly'));
+    await _tapVisible(tester, find.text('Friendly'));
     await tester.pump();
     expect(find.text('Warming up...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Let us take a look at roof gutters.'), findsWidgets);
 
-    await tester.tap(find.text('Concise'));
+    await _tapVisible(tester, find.text('Concise'));
     await tester.pump();
     expect(find.text('Shortening...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Check roof gutters.'), findsWidgets);
 
-    await tester.tap(find.text('Detailed'));
+    await _tapVisible(tester, find.text('Detailed'));
     await tester.pump();
     expect(find.text('Expanding...'), findsOneWidget);
 
@@ -112,7 +117,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'i cant seperate alot of rainwater');
     await tester.pump();
-    await tester.tap(find.text('Fix Grammar'));
+    await _tapVisible(tester, find.text('Fix Grammar'));
     await tester.pump();
     expect(find.text('Checking...'), findsOneWidget);
 
@@ -121,7 +126,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'check teh guters tommorow becuase of rain');
     await tester.pump();
-    await tester.tap(find.text('Fix Spelling'));
+    await _tapVisible(tester, find.text('Fix Spelling'));
     await tester.pump();
     expect(find.text('Fixing...'), findsOneWidget);
 
@@ -130,7 +135,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'collect and save good rainwater');
     await tester.pump();
-    await tester.tap(find.text('Enhance Vocab'));
+    await _tapVisible(tester, find.text('Enhance Vocab'));
     await tester.pump();
     expect(find.text('Enriching...'), findsOneWidget);
 
@@ -142,7 +147,7 @@ void main() {
       'Please note that we should clean the roof gutters before rain. Also check the storage tank.',
     );
     await tester.pump();
-    await tester.tap(find.text('Summarize'));
+    await _tapVisible(tester, find.text('Summarize'));
     await tester.pump();
     expect(find.text('Summarizing...'), findsOneWidget);
 
@@ -151,20 +156,20 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'Clean roof gutters');
     await tester.pump();
-    await tester.tap(find.text('Expand'));
+    await _tapVisible(tester, find.text('Expand'));
     await tester.pump();
     expect(find.text('Elaborating...'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Clean roof gutters to ensure clarity and consistent progress.'), findsWidgets);
 
-    await tester.tap(find.text('Copy'));
+    await _tapVisible(tester, find.text('Copy'));
     await tester.pump();
     expect(find.text('Copied to clipboard'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'clean roof tank');
     await tester.pump();
-    await tester.tap(find.text('Synonyms'));
+    await _tapVisible(tester, find.text('Synonyms'));
     await tester.pump();
     expect(find.text('Swapping...'), findsOneWidget);
 
@@ -176,7 +181,7 @@ void main() {
       'It is necessary to utilize rainwater prior to summer.',
     );
     await tester.pump();
-    await tester.tap(find.text('Natural'));
+    await _tapVisible(tester, find.text('Natural'));
     await tester.pump();
     expect(find.text('Smoothing...'), findsOneWidget);
 
@@ -185,13 +190,13 @@ void main() {
     expect(find.text('From: It is necessary to utilize rainwater prior to summer.'), findsOneWidget);
     expect(find.text('Clear all'), findsOneWidget);
 
-    await tester.tap(find.text('English (US)'));
+    await _tapVisible(tester, find.text('English (US)'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('English (UK)').last);
     await tester.pumpAndSettle();
     expect(find.text('English (UK)'), findsOneWidget);
 
-    await tester.tap(find.text('Regenerate'));
+    await _tapVisible(tester, find.text('Regenerate'));
     await tester.pump();
     expect(find.text('Generating...'), findsOneWidget);
 

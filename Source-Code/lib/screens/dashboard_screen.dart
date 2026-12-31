@@ -69,7 +69,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     setState(() {
       _activeRewriteMode = null;
-      if (mode == RewriteMode.polish) {
+      if (mode == RewriteMode.polish || mode == RewriteMode.synonyms) {
         _rephraseVariant++;
       } else {
         _rephraseVariant = 0;
@@ -690,6 +690,14 @@ class _SentenceInputCard extends StatelessWidget {
                     icon: Icons.unfold_more_rounded,
                     isLoading: activeRewriteMode == RewriteMode.expand,
                     onPressed: hasText && !isBusy ? () => onRewrite(RewriteMode.expand) : null,
+                    colors: colors,
+                  ),
+                  _RewriteButton(
+                    label: 'Synonyms',
+                    loadingLabel: 'Swapping...',
+                    icon: Icons.swap_horiz_rounded,
+                    isLoading: activeRewriteMode == RewriteMode.synonyms,
+                    onPressed: hasText && !isBusy ? () => onRewrite(RewriteMode.synonyms) : null,
                     colors: colors,
                   ),
                   _RewriteButton(

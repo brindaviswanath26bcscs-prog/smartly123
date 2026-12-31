@@ -14,6 +14,7 @@ enum RewriteMode {
   vocabulary,
   summarize,
   expand,
+  synonyms,
 }
 
 /// Provides AI-style sentence rephrasing and Simple English rewriting.
@@ -379,6 +380,10 @@ class RephraseService {
       return _expandSentence(cleaned);
     }
 
+    if (mode == RewriteMode.synonyms) {
+      return _replaceWithSynonyms(cleaned, variant: variant);
+    }
+
     final replacements = _modeReplacements[mode];
     if (replacements != null) {
       cleaned = cleaned.replaceFirst(RegExp(r'^Summary:\s*', caseSensitive: false), '');
@@ -458,6 +463,33 @@ class RephraseService {
       cleaned = '$cleaned to ensure clarity and consistent progress';
     }
 
+    return _finalizeSentence(cleaned);
+  }
+
+  static const Map<String, List<String>> _synonymGroups = {
+    'clean': ['wash', 'rinse', 'tidy'],
+    'check': ['inspect', 'verify', 'examine'],
+    'save': ['store', 'conserve', 'keep'],
+    'collect': ['gather', 'harvest', 'capture'],
+    'good': ['great', 'solid', 'reliable'],
+    'big': ['large', 'wide', 'major'],
+    'small': ['compact', 'minor', 'little'],
+    'fast': ['quick', 'swift', 'prompt'],
+    'help': ['assist', 'support', 'aid'],
+    'fix': ['repair', 'mend', 'resolve'],
+    'start': ['begin', 'launch', 'open'],
+    'plan': ['strategy', 'schedule', 'outline'],
+    'roof': ['rooftop', 'overhead', 'canopy'],
+    'tank': ['reservoir', 'cistern', 'basin'],
+  };
+
+  String _replaceWithSynonyms(String text, {int variant = 0}) {
+    var cleaned = text.replaceFirst(RegExp(r'^Summary:\s*', caseSensitive: false), '').trim();
+    final map = {
+      for (final entry in _synonymGroups.entries)
+        entry.key: entry.value[variant % entry.value.length],
+    };
+    cleaned = _applyReplacements(cleaned, map).replaceAll(RegExp(r'\s+'), ' ');
     return _finalizeSentence(cleaned);
   }
 

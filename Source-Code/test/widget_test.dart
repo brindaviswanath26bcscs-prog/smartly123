@@ -24,6 +24,7 @@ void main() {
     expect(find.text('Enhance Vocab'), findsOneWidget);
     expect(find.text('Summarize'), findsOneWidget);
     expect(find.text('Expand'), findsOneWidget);
+    expect(find.text('Synonyms'), findsOneWidget);
     expect(find.text('Copy'), findsOneWidget);
     expect(find.text('AI Rephrase'), findsOneWidget);
     expect(find.text('Overview'), findsOneWidget);
@@ -148,6 +149,15 @@ void main() {
     await tester.tap(find.text('Copy'));
     await tester.pump();
     expect(find.text('Copied to clipboard'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'clean roof tank');
+    await tester.pump();
+    await tester.tap(find.text('Synonyms'));
+    await tester.pump();
+    expect(find.text('Swapping...'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Wash rooftop reservoir.'), findsOneWidget);
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Calculate'), findsWidgets);

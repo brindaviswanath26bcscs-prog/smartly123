@@ -11,6 +11,7 @@ enum RewriteMode {
   detailed,
   grammar,
   spelling,
+  vocabulary,
 }
 
 /// Provides AI-style sentence rephrasing and Simple English rewriting.
@@ -316,6 +317,33 @@ class RephraseService {
     'guters': 'gutters',
   };
 
+  static const Map<String, String> _vocabularyReplacements = {
+    'good': 'exceptional',
+    'bad': 'adverse',
+    'big': 'substantial',
+    'small': 'minimal',
+    'fast': 'rapid',
+    'slow': 'gradual',
+    'make': 'cultivate',
+    'use': 'leverage',
+    'show': 'demonstrate',
+    'tell': 'communicate',
+    'ask': 'inquire',
+    'think': 'consider',
+    'know': 'recognize',
+    'need': 'require',
+    'want': 'desire',
+    'help': 'facilitate',
+    'start': 'launch',
+    'stop': 'halt',
+    'change': 'transform',
+    'keep': 'preserve',
+    'check': 'evaluate',
+    'fix': 'remediate',
+    'save': 'conserve',
+    'collect': 'harvest',
+  };
+
   static const Map<RewriteMode, Map<String, String>> _modeReplacements = {
     RewriteMode.simpleEnglish: _simpleEnglishReplacements,
     RewriteMode.formal: _formalReplacements,
@@ -327,6 +355,7 @@ class RephraseService {
     RewriteMode.detailed: _detailedReplacements,
     RewriteMode.grammar: _grammarReplacements,
     RewriteMode.spelling: _spellingReplacements,
+    RewriteMode.vocabulary: _vocabularyReplacements,
   };
 
   /// Rewrites [input] using the requested [mode].

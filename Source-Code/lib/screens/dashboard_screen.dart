@@ -668,6 +668,14 @@ class _SentenceInputCard extends StatelessWidget {
                     colors: colors,
                   ),
                   _RewriteButton(
+                    label: 'Expand',
+                    loadingLabel: 'Elaborating...',
+                    icon: Icons.unfold_more_rounded,
+                    isLoading: activeRewriteMode == RewriteMode.expand,
+                    onPressed: hasText && !isBusy ? () => onRewrite(RewriteMode.expand) : null,
+                    colors: colors,
+                  ),
+                  _RewriteButton(
                     label: 'AI Rephrase',
                     loadingLabel: 'Rephrasing...',
                     icon: Icons.auto_awesome_rounded,

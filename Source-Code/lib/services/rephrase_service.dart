@@ -13,6 +13,7 @@ enum RewriteMode {
   spelling,
   vocabulary,
   summarize,
+  expand,
 }
 
 /// Provides AI-style sentence rephrasing and Simple English rewriting.
@@ -374,6 +375,10 @@ class RephraseService {
       return _summarizeText(cleaned);
     }
 
+    if (mode == RewriteMode.expand) {
+      return _expandSentence(cleaned);
+    }
+
     final replacements = _modeReplacements[mode];
     if (replacements != null) {
       cleaned = cleaned.replaceFirst(RegExp(r'^Summary:\s*', caseSensitive: false), '');
@@ -421,6 +426,39 @@ class RephraseService {
     if (core.isEmpty) return '';
 
     return 'Summary: ${_finalizeSentence(core)}';
+  }
+
+  static const Map<String, String> _expandAbbreviations = {
+    'w/': 'with',
+    'info': 'information',
+    'approx': 'approximately',
+    'min': 'minimum',
+    'max': 'maximum',
+    'est': 'estimated',
+  };
+
+  String _expandSentence(String text) {
+    var cleaned = text
+        .replaceFirst(RegExp(r'^Summary:\s*', caseSensitive: false), '')
+        .replaceAll('&', 'and')
+        .trim();
+    cleaned = _applyReplacements(cleaned, _expandAbbreviations)
+        .replaceAll(RegExp(r'[.!?]+$'), '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    if (cleaned.isEmpty) return '';
+
+    final wordCount = cleaned.split(' ').length;
+    final hasClause = RegExp(
+      r'\b(because|so that|in order to|to ensure)\b',
+      caseSensitive: false,
+    ).hasMatch(cleaned);
+
+    if (wordCount <= 8 && !hasClause) {
+      cleaned = '$cleaned to ensure clarity and consistent progress';
+    }
+
+    return _finalizeSentence(cleaned);
   }
 
   String _applyReplacements(String text, Map<String, String> replacements) {

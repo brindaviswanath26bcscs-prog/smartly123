@@ -10,6 +10,7 @@ class DashboardScreen extends StatefulWidget {
     required this.onCalculate,
     this.onHistory,
     this.onGuide,
+    this.onToggleTheme,
     this.rewriteHistory,
     this.onRewriteRecorded,
     this.onClearRewriteHistory,
@@ -18,6 +19,7 @@ class DashboardScreen extends StatefulWidget {
   final VoidCallback onCalculate;
   final VoidCallback? onHistory;
   final VoidCallback? onGuide;
+  final VoidCallback? onToggleTheme;
   final List<RewriteHistoryEntry>? rewriteHistory;
   final ValueChanged<RewriteHistoryEntry>? onRewriteRecorded;
   final VoidCallback? onClearRewriteHistory;
@@ -129,7 +131,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
         children: [
-          _HomeHeader(colors: colors, textTheme: textTheme),
+          _HomeHeader(
+            colors: colors,
+            textTheme: textTheme,
+            onToggleTheme: widget.onToggleTheme,
+          ),
           const SizedBox(height: 20),
           _HeroCard(
             colors: colors,
@@ -263,13 +269,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
 }
 
 class _HomeHeader extends StatelessWidget {
-  const _HomeHeader({required this.colors, required this.textTheme});
+  const _HomeHeader({
+    required this.colors,
+    required this.textTheme,
+    this.onToggleTheme,
+  });
 
   final ColorScheme colors;
   final TextTheme textTheme;
+  final VoidCallback? onToggleTheme;
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Row(
       children: [
         Container(
@@ -306,6 +319,14 @@ class _HomeHeader extends StatelessWidget {
             ],
           ),
         ),
+        if (onToggleTheme != null) ...[
+          IconButton.filledTonal(
+            onPressed: onToggleTheme,
+            icon: Icon(isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded),
+            tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
+          ),
+          const SizedBox(width: 8),
+        ],
         IconButton.filledTonal(
           onPressed: () {
             ScaffoldMessenger.of(context).showSnackBar(

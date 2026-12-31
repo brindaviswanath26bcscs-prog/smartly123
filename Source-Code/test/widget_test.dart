@@ -8,6 +8,13 @@ void main() {
     await tester.pumpWidget(const RainWaterApp());
 
     expect(find.text('Smartly'), findsOneWidget);
+    expect(find.byTooltip('Switch to dark mode'), findsOneWidget);
+    await tester.tap(find.byTooltip('Switch to dark mode'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Switch to light mode'), findsOneWidget);
+    await tester.tap(find.byTooltip('Switch to light mode'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Switch to dark mode'), findsOneWidget);
     expect(find.text('Estimate your rainwater potential'), findsOneWidget);
     expect(find.text('Quick Note'), findsOneWidget);
     expect(find.text('Rewrite History'), findsOneWidget);

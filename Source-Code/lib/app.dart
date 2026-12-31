@@ -15,20 +15,32 @@ class RainWaterApp extends StatefulWidget {
 }
 
 class _RainWaterAppState extends State<RainWaterApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
+  ThemeMode _themeMode = ThemeMode.system;
   int _selectedIndex = 0;
   final List<RewriteHistoryEntry> _rewriteHistory = [];
+
+  void _toggleTheme(BuildContext context) {
+    final isCurrentlyDark = _themeMode == ThemeMode.dark ||
+        (_themeMode == ThemeMode.system &&
+            MediaQuery.platformBrightnessOf(context) == Brightness.dark);
+    setState(() {
+      _themeMode = isCurrentlyDark ? ThemeMode.light : ThemeMode.dark;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final destinations = <Widget>[
-      DashboardScreen(
-        onCalculate: () => setState(() => _selectedIndex = 1),
-        onHistory: () => setState(() => _selectedIndex = 2),
-        onGuide: () => setState(() => _selectedIndex = 3),
-        rewriteHistory: _rewriteHistory,
-        onRewriteRecorded: (entry) => setState(() => _rewriteHistory.insert(0, entry)),
-        onClearRewriteHistory: () => setState(() => _rewriteHistory.clear()),
+      Builder(
+        builder: (context) => DashboardScreen(
+          onCalculate: () => setState(() => _selectedIndex = 1),
+          onHistory: () => setState(() => _selectedIndex = 2),
+          onGuide: () => setState(() => _selectedIndex = 3),
+          onToggleTheme: () => _toggleTheme(context),
+          rewriteHistory: _rewriteHistory,
+          onRewriteRecorded: (entry) => setState(() => _rewriteHistory.insert(0, entry)),
+          onClearRewriteHistory: () => setState(() => _rewriteHistory.clear()),
+        ),
       ),
       const CalculatorScreen(),
       HistoryScreen(

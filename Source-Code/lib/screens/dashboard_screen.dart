@@ -11,6 +11,9 @@ class DashboardScreen extends StatefulWidget {
     this.onHistory,
     this.onGuide,
     this.onToggleTheme,
+    this.selectedLanguage,
+    this.onLanguageChanged,
+    this.autoSaveHistory = true,
     this.rewriteHistory,
     this.onRewriteRecorded,
     this.onClearRewriteHistory,
@@ -20,6 +23,9 @@ class DashboardScreen extends StatefulWidget {
   final VoidCallback? onHistory;
   final VoidCallback? onGuide;
   final VoidCallback? onToggleTheme;
+  final AppLanguage? selectedLanguage;
+  final ValueChanged<AppLanguage>? onLanguageChanged;
+  final bool autoSaveHistory;
   final List<RewriteHistoryEntry>? rewriteHistory;
   final ValueChanged<RewriteHistoryEntry>? onRewriteRecorded;
   final VoidCallback? onClearRewriteHistory;
@@ -37,9 +43,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   bool _isRegenerating = false;
   RewriteMode _lastRewriteMode = RewriteMode.polish;
   String? _lastSourceText;
-  AppLanguage _selectedLanguage = AppLanguage.englishUS;
+  AppLanguage _localLanguage = AppLanguage.englishUS;
   int _rephraseVariant = 0;
 
+  AppLanguage get _language => widget.selectedLanguage ?? _localLanguage;
   List<RewriteHistoryEntry> get _history => widget.rewriteHistory ?? _localHistory;
 
   @override
@@ -104,7 +111,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final rewritten = await _rephraseService.rephrase(
       sourceText,
       mode: mode,
-      language: _selectedLanguage,
+      language: _language,
       variant: nextVariant,
     );
     if (!mounted) return;
@@ -126,7 +133,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       } else {
         _rephraseVariant = 0;
       }
-      if (widget.onRewriteRecorded == null) {
+      if (widget.autoSaveHistory && widget.onRewriteRecorded == null) {
         _localHistory.insert(0, entry);
       }
       _sentenceController.value = TextEditingValue(
@@ -134,7 +141,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         selection: TextSelection.collapsed(offset: rewritten.length),
       );
     });
-    widget.onRewriteRecorded?.call(entry);
+    if (widget.autoSaveHistory) {
+      widget.onRewriteRecorded?.call(entry);
+    }
   }
 
   @override
@@ -166,8 +175,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
             savedSentences: _savedSentences,
             activeRewriteMode: _isRegenerating ? null : _activeRewriteMode,
             isRegenerating: _isRegenerating,
-            selectedLanguage: _selectedLanguage,
-            onLanguageChanged: (language) => setState(() => _selectedLanguage = language),
+            selectedLanguage: _language,
+            onLanguageChanged: (language) {
+              if (widget.onLanguageChanged != null) {
+                widget.onLanguageChanged!(language);
+              } else {
+                setState(() => _localLanguage = language);
+              }
+            },
             onRewrite: (mode) => _rewriteSentence(mode),
             onRegenerate: () => _rewriteSentence(_lastRewriteMode, isRegenerate: true),
             onCopy: () => _copyText(_sentenceController.text),

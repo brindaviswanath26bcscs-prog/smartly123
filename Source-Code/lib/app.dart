@@ -5,6 +5,8 @@ import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/settings_screen.dart';
+import 'services/rephrase_service.dart';
 import 'theme/app_theme.dart';
 
 class RainWaterApp extends StatefulWidget {
@@ -17,6 +19,8 @@ class RainWaterApp extends StatefulWidget {
 class _RainWaterAppState extends State<RainWaterApp> {
   ThemeMode _themeMode = ThemeMode.system;
   int _selectedIndex = 0;
+  AppLanguage _selectedLanguage = AppLanguage.englishUS;
+  bool _autoSaveHistory = true;
   final List<RewriteHistoryEntry> _rewriteHistory = [];
 
   void _toggleTheme(BuildContext context) {
@@ -37,6 +41,9 @@ class _RainWaterAppState extends State<RainWaterApp> {
           onHistory: () => setState(() => _selectedIndex = 2),
           onGuide: () => setState(() => _selectedIndex = 3),
           onToggleTheme: () => _toggleTheme(context),
+          selectedLanguage: _selectedLanguage,
+          onLanguageChanged: (lang) => setState(() => _selectedLanguage = lang),
+          autoSaveHistory: _autoSaveHistory,
           rewriteHistory: _rewriteHistory,
           onRewriteRecorded: (entry) => setState(() => _rewriteHistory.insert(0, entry)),
           onClearRewriteHistory: () => setState(() => _rewriteHistory.clear()),
@@ -48,6 +55,16 @@ class _RainWaterAppState extends State<RainWaterApp> {
         onClearHistory: () => setState(() => _rewriteHistory.clear()),
       ),
       const GuideScreen(),
+      SettingsScreen(
+        themeMode: _themeMode,
+        onThemeModeChanged: (mode) => setState(() => _themeMode = mode),
+        selectedLanguage: _selectedLanguage,
+        onLanguageChanged: (lang) => setState(() => _selectedLanguage = lang),
+        autoSaveHistory: _autoSaveHistory,
+        onAutoSaveHistoryChanged: (value) => setState(() => _autoSaveHistory = value),
+        historyCount: _rewriteHistory.length,
+        onClearHistory: () => setState(() => _rewriteHistory.clear()),
+      ),
     ];
 
     return MaterialApp(
@@ -66,6 +83,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
             NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
             NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
             NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
+            NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: 'Settings'),
           ],
         ),
       ),

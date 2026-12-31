@@ -202,5 +202,13 @@ void main() {
     expect(find.text('Calculate'), findsWidgets);
     expect(find.text('History'), findsWidgets);
     expect(find.text('Guide'), findsWidgets);
+    expect(find.text('Settings'), findsOneWidget);
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('Writing & Language'), findsOneWidget);
+    expect(find.text('Save rewrite history'), findsOneWidget);
+    expect(find.text('Offline & Private'), findsOneWidget);
   });
 }

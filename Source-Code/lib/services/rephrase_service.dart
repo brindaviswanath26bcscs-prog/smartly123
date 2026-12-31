@@ -435,6 +435,9 @@ class RephraseService {
             .replaceAll(RegExp(r'\s+([,.!?])'), r'$1')
             .replaceAll(RegExp(r'\s+'), ' ');
         result = _finalizeSentence(cleaned);
+        if (variant > 0) {
+          result = _replaceWithSynonyms(result, variant: variant);
+        }
       } else {
         cleaned = _applyReplacements(cleaned, _polishReplacements);
         final finalized = _finalizeSentence(cleaned);

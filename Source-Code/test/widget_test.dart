@@ -38,6 +38,7 @@ void main() {
     expect(find.text('Natural'), findsOneWidget);
     expect(find.text('Copy'), findsOneWidget);
     expect(find.text('AI Rephrase'), findsOneWidget);
+    expect(find.text('Regenerate'), findsOneWidget);
     expect(find.text('Overview'), findsOneWidget);
     expect(find.text('Quick Actions'), findsOneWidget);
     expect(find.text('Smart Insights'), findsOneWidget);
@@ -189,6 +190,13 @@ void main() {
     await tester.tap(find.text('English (UK)').last);
     await tester.pumpAndSettle();
     expect(find.text('English (UK)'), findsOneWidget);
+
+    await tester.tap(find.text('Regenerate'));
+    await tester.pump();
+    expect(find.text('Generating...'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('We need to use rainwater before summer.'), findsWidgets);
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Calculate'), findsWidgets);

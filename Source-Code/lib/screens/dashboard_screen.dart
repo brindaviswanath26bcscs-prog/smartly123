@@ -34,6 +34,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final List<RewriteHistoryEntry> _localHistory = [];
   final RephraseService _rephraseService = const RephraseService();
   RewriteMode? _activeRewriteMode;
+  bool _isRegenerating = false;
+  RewriteMode _lastRewriteMode = RewriteMode.polish;
+  String? _lastSourceText;
   AppLanguage _selectedLanguage = AppLanguage.englishUS;
   int _rephraseVariant = 0;
 
@@ -85,21 +88,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
-  Future<void> _rewriteSentence(RewriteMode mode) async {
-    final text = _sentenceController.text.trim();
-    if (text.isEmpty || _activeRewriteMode != null) return;
+  Future<void> _rewriteSentence(RewriteMode mode, {bool isRegenerate = false}) async {
+    final currentText = _sentenceController.text.trim();
+    if (currentText.isEmpty || _activeRewriteMode != null || _isRegenerating) return;
 
-    setState(() => _activeRewriteMode = mode);
+    final sourceText = isRegenerate && (_lastSourceText?.isNotEmpty ?? false)
+        ? _lastSourceText!
+        : currentText;
+    final nextVariant = isRegenerate ? _rephraseVariant + 1 : _rephraseVariant;
+
+    setState(() {
+      _activeRewriteMode = mode;
+      _isRegenerating = isRegenerate;
+    });
     final rewritten = await _rephraseService.rephrase(
-      text,
+      sourceText,
       mode: mode,
       language: _selectedLanguage,
-      variant: _rephraseVariant,
+      variant: nextVariant,
     );
     if (!mounted) return;
 
     final entry = RewriteHistoryEntry(
-      original: text,
+      original: sourceText,
       rewritten: rewritten,
       mode: mode,
       createdAt: DateTime.now(),
@@ -107,8 +118,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     setState(() {
       _activeRewriteMode = null;
-      if (mode == RewriteMode.polish || mode == RewriteMode.synonyms) {
-        _rephraseVariant++;
+      _isRegenerating = false;
+      _lastRewriteMode = mode;
+      _lastSourceText = sourceText;
+      if (isRegenerate || mode == RewriteMode.polish || mode == RewriteMode.synonyms) {
+        _rephraseVariant = nextVariant + (isRegenerate ? 0 : 1);
       } else {
         _rephraseVariant = 0;
       }
@@ -150,17 +164,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
           _SentenceInputCard(
             controller: _sentenceController,
             savedSentences: _savedSentences,
-            activeRewriteMode: _activeRewriteMode,
+            activeRewriteMode: _isRegenerating ? null : _activeRewriteMode,
+            isRegenerating: _isRegenerating,
             selectedLanguage: _selectedLanguage,
             onLanguageChanged: (language) => setState(() => _selectedLanguage = language),
-            onRewrite: _rewriteSentence,
+            onRewrite: (mode) => _rewriteSentence(mode),
+            onRegenerate: () => _rewriteSentence(_lastRewriteMode, isRegenerate: true),
             onCopy: () => _copyText(_sentenceController.text),
             onSave: _saveSentence,
             onClear: () => setState(() {
               _sentenceController.clear();
               _rephraseVariant = 0;
+              _lastSourceText = null;
             }),
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => setState(() {
+              _lastSourceText = null;
+            }),
             colors: colors,
             textTheme: textTheme,
           ),
@@ -585,9 +604,11 @@ class _SentenceInputCard extends StatelessWidget {
     required this.controller,
     required this.savedSentences,
     required this.activeRewriteMode,
+    required this.isRegenerating,
     required this.selectedLanguage,
     required this.onLanguageChanged,
     required this.onRewrite,
+    required this.onRegenerate,
     required this.onCopy,
     required this.onSave,
     required this.onClear,
@@ -599,9 +620,11 @@ class _SentenceInputCard extends StatelessWidget {
   final TextEditingController controller;
   final List<String> savedSentences;
   final RewriteMode? activeRewriteMode;
+  final bool isRegenerating;
   final AppLanguage selectedLanguage;
   final ValueChanged<AppLanguage> onLanguageChanged;
   final ValueChanged<RewriteMode> onRewrite;
+  final VoidCallback onRegenerate;
   final VoidCallback onCopy;
   final VoidCallback onSave;
   final VoidCallback onClear;
@@ -612,7 +635,7 @@ class _SentenceInputCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasText = controller.text.trim().isNotEmpty;
-    final isBusy = activeRewriteMode != null;
+    final isBusy = activeRewriteMode != null || isRegenerating;
 
     return Card(
       color: colors.surfaceContainerLow,
@@ -840,8 +863,16 @@ class _SentenceInputCard extends StatelessWidget {
                     label: 'AI Rephrase',
                     loadingLabel: 'Rephrasing...',
                     icon: Icons.auto_awesome_rounded,
-                    isLoading: activeRewriteMode == RewriteMode.polish,
+                    isLoading: !isRegenerating && activeRewriteMode == RewriteMode.polish,
                     onPressed: hasText && !isBusy ? () => onRewrite(RewriteMode.polish) : null,
+                    colors: colors,
+                  ),
+                  _RewriteButton(
+                    label: 'Regenerate',
+                    loadingLabel: 'Generating...',
+                    icon: Icons.refresh_rounded,
+                    isLoading: isRegenerating,
+                    onPressed: hasText && !isBusy ? onRegenerate : null,
                     colors: colors,
                   ),
                   OutlinedButton.icon(

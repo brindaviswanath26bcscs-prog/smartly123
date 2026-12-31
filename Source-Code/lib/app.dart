@@ -20,14 +20,18 @@ class _RainWaterAppState extends State<RainWaterApp> {
   @override
   Widget build(BuildContext context) {
     final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
+      DashboardScreen(
+        onCalculate: () => setState(() => _selectedIndex = 1),
+        onHistory: () => setState(() => _selectedIndex = 2),
+        onGuide: () => setState(() => _selectedIndex = 3),
+      ),
       const CalculatorScreen(),
       const HistoryScreen(),
       const GuideScreen(),
     ];
 
     return MaterialApp(
-      title: 'RainWater Calculator',
+      title: 'Smartly',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,

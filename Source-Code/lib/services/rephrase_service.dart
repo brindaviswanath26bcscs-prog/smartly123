@@ -9,6 +9,7 @@ enum RewriteMode {
   friendly,
   concise,
   detailed,
+  grammar,
 }
 
 /// Provides AI-style sentence rephrasing and Simple English rewriting.
@@ -241,6 +242,48 @@ class RephraseService {
     'idea': 'well-structured idea',
   };
 
+  static const Map<String, String> _grammarReplacements = {
+    'cant': "can't",
+    'dont': "don't",
+    'wont': "won't",
+    'didnt': "didn't",
+    'doesnt': "doesn't",
+    'isnt': "isn't",
+    'arent': "aren't",
+    'wasnt': "wasn't",
+    'werent': "weren't",
+    'havent': "haven't",
+    'hasnt': "hasn't",
+    'im': "I'm",
+    'ive': "I've",
+    'youre': "you're",
+    'theyre': "they're",
+    'weve': "we've",
+    'i': 'I',
+    'he go': 'he goes',
+    'she go': 'she goes',
+    'it go': 'it goes',
+    'he have': 'he has',
+    'she have': 'she has',
+    'it have': 'it has',
+    'they was': 'they were',
+    'we was': 'we were',
+    'you was': 'you were',
+    'there is many': 'there are many',
+    'there is several': 'there are several',
+    'alot': 'a lot',
+    'recieve': 'receive',
+    'seperate': 'separate',
+    'definately': 'definitely',
+    'occured': 'occurred',
+    'untill': 'until',
+    'wierd': 'weird',
+    'thier': 'their',
+    'should of': 'should have',
+    'could of': 'could have',
+    'would of': 'would have',
+  };
+
   static const Map<RewriteMode, Map<String, String>> _modeReplacements = {
     RewriteMode.simpleEnglish: _simpleEnglishReplacements,
     RewriteMode.formal: _formalReplacements,
@@ -250,6 +293,7 @@ class RephraseService {
     RewriteMode.friendly: _friendlyReplacements,
     RewriteMode.concise: _conciseReplacements,
     RewriteMode.detailed: _detailedReplacements,
+    RewriteMode.grammar: _grammarReplacements,
   };
 
   /// Rewrites [input] using the requested [mode].
@@ -266,7 +310,9 @@ class RephraseService {
     final replacements = _modeReplacements[mode];
     if (replacements != null) {
       cleaned = cleaned.replaceFirst(RegExp(r'^Summary:\s*', caseSensitive: false), '');
-      cleaned = _applyReplacements(cleaned, replacements).replaceAll(RegExp(r'\s+'), ' ');
+      cleaned = _applyReplacements(cleaned, replacements)
+          .replaceAll(RegExp(r'\s+([,.!?])'), r'$1')
+          .replaceAll(RegExp(r'\s+'), ' ');
       return _finalizeSentence(cleaned);
     }
 
